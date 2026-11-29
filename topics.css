@@ -104,3 +104,26 @@
   }
 
 }
+
+/* Filtro de niveles del banco de Física */
+
+#topicLevelWrapper {
+  margin: 8px 0 14px;
+  padding: 12px;
+  border: 1px solid var(--border, #64748b);
+  border-radius: 8px;
+}
+
+#topicLevelWrapper[hidden] {
+  display: none !important;
+}
+
+#topicLevelFilter {
+  width: 100%;
+  min-height: 38px;
+}
+
+#topicLevelCount {
+  margin-top: 6px;
+  font-size: 12px;
+}

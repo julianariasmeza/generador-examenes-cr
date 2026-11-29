@@ -16,7 +16,8 @@ function batchQuestionKey(z) {
     (
       window.STEMGravitationRubrics?.has(topic) ||
       window.STEMEnergyRubrics?.has(topic) ||
-      window.STEMHydrostaticsRubrics?.has(canonicalTopic)
+      window.STEMHydrostaticsRubrics?.has(canonicalTopic) ||
+      window.STEMUndecimoRubrics?.has(canonicalTopic)
     )
   ) {
 

@@ -6,7 +6,7 @@ const fields = [
   ['school', 'Centro educativo', 'Liceo de Paraíso'],
   ['teacher', 'Docente', ''],
   ['subject', 'Asignatura', ['Matemática', 'Física', 'Química']],
-  ['level', 'Nivel', ['Sétimo', 'Octavo', 'Noveno', 'Décimo', 'Undécimo', 'Duodécimo']],
+  ['level', 'Nivel', ['Sétimo', 'Octavo', 'Noveno', 'Décimo', 'Undécimo', 'Duodécimo', 'Décimo y undécimo']],
   ['period', 'Período', ['I período', 'II período', 'Convocatoria']],
   ['date', 'Fecha', ''],
   ['duration', 'Tiempo (min)', 80],
@@ -179,6 +179,7 @@ function make(k, p, topic) {
       window.STEMGravitationRubrics.has(topic) ||
       window.STEMEnergyRubrics.has(topic) ||
       window.STEMHydrostaticsRubrics.has(topic) ||
+      window.STEMUndecimoRubrics.has(topic) ||
       (
         window.STEMDynamicsRubrics.has(topic) &&
         topic !== 'Masa y peso'
@@ -248,6 +249,15 @@ function make(k, p, topic) {
 
   }
 
+  if (
+    ['dev','exercise','problem','restricted'].includes(k) &&
+    window.STEMUndecimoRubrics.has(topic)
+  ) {
+    z.q += window.STEMUndecimoRubrics.conceptual(z)
+      ? ' Justifique su respuesta.'
+      : ' Muestre el procedimiento correspondiente.';
+  }
+
   const n = Number(config.alternatives || 3);
   const options = shuffle([z.r, ...z.options.filter(o => o !== z.r).slice(0, n - 1)]);
   return {
@@ -265,6 +275,8 @@ function make(k, p, topic) {
                 ? window.STEMEnergyRubrics.create(topic, p, z)
                 : window.STEMHydrostaticsRubrics.has(topic)
                   ? window.STEMHydrostaticsRubrics.create(topic, p, z)
+                    : window.STEMUndecimoRubrics.has(topic)
+                      ? window.STEMUndecimoRubrics.create(topic, p, z)
                   : [{
                 label: 'Resuelve correctamente el ejercicio y presenta el procedimiento.',
                 p
@@ -476,6 +488,7 @@ function edit(i) {
   window.STEMGravitationEditor?.prepare(z);
   window.STEMEnergyEditor?.prepare(z);
   window.STEMHydrostaticsEditor?.prepare(z);
+  window.STEMUndecimoEditor?.prepare(z);
   $('dialog').showModal();
 }
 
@@ -532,6 +545,7 @@ $('editForm').onsubmit = async e => {
   window.STEMGravitationEditor?.save(z);
   window.STEMEnergyEditor?.save(z);
   window.STEMHydrostaticsEditor?.save(z);
+  window.STEMUndecimoEditor?.save(z);
   items[i] = z;
   $('dialog').close();
   render();

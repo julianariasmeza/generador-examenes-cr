@@ -181,6 +181,47 @@ function topicSummary() {
 
 }
 
+function refreshTopicSuggestions() {
+
+  const physics = config.subject === 'Física';
+
+  const filter = $('topicLevelFilter');
+  const wrapper = $('topicLevelWrapper');
+
+  wrapper.hidden = !physics;
+
+  const level = physics ? filter.value : 'all';
+
+  const list = availableBankTopics().filter(topic =>
+
+    !physics ||
+    level === 'all' ||
+    window.STEMPhysicsLevels.level(topic) === level
+
+  );
+
+  $('topicSuggestions').replaceChildren();
+
+  list.forEach(topic => {
+
+    const option = document.createElement('option');
+
+    option.value = topic;
+
+    if (physics) {
+      const n = window.STEMPhysicsLevels.level(topic);
+      option.label = n ? n + '.º' : '';
+    }
+
+    $('topicSuggestions').append(option);
+
+  });
+
+  $('topicLevelCount').textContent =
+    list.length + ' temas disponibles';
+
+}
+
 function openTopicDialog(sid, bid = '') {
 
   const section = examSections().find(s => s.id === sid);
@@ -198,13 +239,9 @@ function openTopicDialog(sid, bid = '') {
 
   $('topicVisible').checked = block?.visible || false;
 
-  $('topicSuggestions').replaceChildren();
+  $('topicLevelFilter').value = 'all';
 
-  availableBankTopics().forEach(topic => {
-    const option = document.createElement('option');
-    option.value = topic;
-    $('topicSuggestions').append(option);
-  });
+  refreshTopicSuggestions();
 
   $('topicDialog').showModal();
 }
@@ -348,6 +385,25 @@ function initTopicBlocks() {
         <input type="hidden" id="topicSectionId">
         <input type="hidden" id="topicBlockId">
 
+        <div id="topicLevelWrapper">
+
+          <label>
+            Filtrar banco de Física
+
+            <select id="topicLevelFilter">
+              <option value="all">Ambos niveles</option>
+              <option value="10">Décimo</option>
+              <option value="11">Undécimo</option>
+            </select>
+
+          </label>
+
+          <div id="topicLevelCount"
+            class="topic-block-meta"
+            aria-live="polite"></div>
+
+        </div>
+
         <label>
           Tema obligatorio
           <input id="topicName"
@@ -401,6 +457,9 @@ function initTopicBlocks() {
 
     </dialog>
   `);
+
+  $('topicLevelFilter').onchange =
+    refreshTopicSuggestions;
 
   $('topicForm').onsubmit = e => {
 
