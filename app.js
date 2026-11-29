@@ -778,6 +778,6 @@ $('downloadPDF').onclick = async () => {
   } finally {
 
     button.disabled = false;
-    button.textContent = 'Exportar PDF directamente';
+    button.textContent = 'Exportar PDF';
   }
 };
