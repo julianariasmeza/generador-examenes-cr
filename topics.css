@@ -127,3 +127,46 @@
   margin-top: 6px;
   font-size: 12px;
 }
+
+/* Selector tematico multiplataforma */
+
+#topicSuggestions[hidden] {
+  display: none !important;
+}
+
+.topic-suggestions {
+  display: grid;
+  gap: 5px;
+  max-height: 240px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+#topicSuggestions .topic-option {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  touch-action: manipulation;
+}
+
+#topicSuggestions .topic-option:hover {
+  border-color: var(--accent);
+}
+
+#topicShowAll {
+  width: 100%;
+  min-height: 44px;
+  color: var(--accent);
+}

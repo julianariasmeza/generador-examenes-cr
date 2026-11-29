@@ -380,7 +380,7 @@ function render(clean) {
   e.style.fontSize = c.font + 'pt';
   const sz = [...sizes[c.paper]];
   if (c.orientation === 'Horizontal') sz.reverse();
-  $('pageStyle').textContent = `@page{size:${sz[0]}in ${sz[1]}in;margin:${Number(c.margin)}cm}`;
+  $('pageStyle').textContent = `@page{size:${sz[0]}in ${sz[1]}in;margin:${Number(c.margin)}cm;${pageNumberCSS()}}`;
 
   e.innerHTML = institutionalHeader(c);
 

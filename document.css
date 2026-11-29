@@ -602,3 +602,36 @@
   }
 
 }
+
+/* Numeracion configurable */
+
+.document-pagination {
+  display: grid;
+  gap: .75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.document-pagination legend {
+  padding: 0 .5rem;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+#docPagePreview {
+  min-height: 45px;
+  padding: 12px;
+  background: #fff;
+  color: #333;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
+  font-family: Arial, sans-serif;
+  font-size: 12px;
+}
+
+.document-pagination small {
+  color: var(--muted);
+  font-size: 11px;
+}

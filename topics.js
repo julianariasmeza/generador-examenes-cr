@@ -200,22 +200,48 @@ function refreshTopicSuggestions() {
 
   );
 
-  $('topicSuggestions').replaceChildren();
 
-  list.forEach(topic => {
+  const panel = $('topicSuggestions');
+  const normalize = value => String(value)
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .toLowerCase();
 
-    const option = document.createElement('option');
+  const query = normalize($('topicName').value.trim());
 
-    option.value = topic;
+  const filtered = $('topicShowAll').dataset.all === '1'
+    ? list
+    : list.filter(topic => normalize(topic).includes(query));
 
-    if (physics) {
-      const n = window.STEMPhysicsLevels.level(topic);
-      option.label = n ? n + '.º' : '';
-    }
+  panel.replaceChildren();
 
-    $('topicSuggestions').append(option);
+  filtered.forEach(topic => {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'topic-option';
 
+    const level = physics
+      ? window.STEMPhysicsLevels.level(topic)
+      : null;
+
+    option.textContent = topic +
+      (level ? ' · ' + level + '.º' : '');
+
+    option.onclick = () => {
+      $('topicName').value = topic;
+      panel.hidden = true;
+    };
+
+    panel.append(option);
   });
+
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'topic-block-meta';
+    empty.textContent =
+      'Sin coincidencias. Podés escribir un tema personalizado.';
+    panel.append(empty);
+  }
 
   $('topicLevelCount').textContent =
     list.length + ' temas disponibles';
@@ -240,6 +266,8 @@ function openTopicDialog(sid, bid = '') {
   $('topicVisible').checked = block?.visible || false;
 
   $('topicLevelFilter').value = 'all';
+  $('topicShowAll').dataset.all = '1';
+  $('topicSuggestions').hidden = true;
 
   refreshTopicSuggestions();
 
@@ -407,12 +435,21 @@ function initTopicBlocks() {
         <label>
           Tema obligatorio
           <input id="topicName"
-            list="topicSuggestions"
+            autocomplete="off"
             maxlength="200"
             required
             placeholder="Ej. Funciones cuadráticas">
-          <datalist id="topicSuggestions"></datalist>
-        </label>
+          </label>
+
+          <button type="button" id="topicShowAll">
+            Ver todos los temas disponibles
+          </button>
+
+          <div id="topicSuggestions"
+               class="topic-suggestions"
+               hidden></div>
+
+
 
         <label>
           Subtema
@@ -458,8 +495,30 @@ function initTopicBlocks() {
     </dialog>
   `);
 
-  $('topicLevelFilter').onchange =
-    refreshTopicSuggestions;
+
+  $('topicLevelFilter').onchange = () => {
+    $('topicShowAll').dataset.all = '1';
+    refreshTopicSuggestions();
+    $('topicSuggestions').hidden = false;
+  };
+
+  $('topicName').addEventListener('input', () => {
+    $('topicShowAll').dataset.all = '0';
+    refreshTopicSuggestions();
+    $('topicSuggestions').hidden = false;
+  });
+
+  $('topicName').addEventListener('focus', () => {
+    refreshTopicSuggestions();
+    $('topicSuggestions').hidden = false;
+  });
+
+  $('topicShowAll').onclick = () => {
+    $('topicShowAll').dataset.all = '1';
+    refreshTopicSuggestions();
+    $('topicSuggestions').hidden = false;
+  };
+
 
   $('topicForm').onsubmit = e => {
 
