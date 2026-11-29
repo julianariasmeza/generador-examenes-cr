@@ -49,7 +49,7 @@ const topics = {
 function field(id, label, value) {
   const l = document.createElement('label');
   l.textContent = label;
-  const el = document.createElement(Array.isArray(value) ? 'select' : 'input');
+  const el = document.createElement(id === 'instructions' ? 'textarea' : Array.isArray(value) ? 'select' : 'input');
   el.id = id;
   if (Array.isArray(value)) value.forEach(v => el.add(new Option(v, v)));
   else {
@@ -396,7 +396,7 @@ function render(clean) {
           ${esc(sectionHeading(sec).toUpperCase())}
           <span>VALOR ${fmt(sectionPoints(sec.id))} PUNTOS</span>
         </h3>
-        <p class="specific">${esc(sec.instructions)}</p>`);
+        <div class="specific">${window.STEMInstructions.render(sec.instructions)}</div>`);
       last = sec.id;
     }
     const block = topicBlockInfo(z);
@@ -646,6 +646,7 @@ $('load').onclick = () => {
     refresh();
     Object.entries(x.form).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
     items = x.items; config = x.config;
+    window.STEMInstructions.refresh('instructions');
     examSections();
     sortSections();
     totals();
@@ -671,7 +672,7 @@ function latex() {
   const questionNumbers = questionNumbersBySection();
   const c = config, sz = [...sizes[c.paper]];
   if (c.orientation === 'Horizontal') sz.reverse();
-  let out = `\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[spanish]{babel}\n\\usepackage{helvet,xcolor,tabularx,tcolorbox}\n\\usepackage{amsmath,amssymb,mathtools}\n\\usepackage{graphicx}\n\\usepackage{tikz,pgfplots}\n\\usepackage[version=4]{mhchem}\n\\usepackage{siunitx}\n\\usepackage{enumitem,multicol}\n\\pgfplotsset{compat=1.18}\n\\sisetup{output-decimal-marker={,}}\n\\renewcommand{\\familydefault}{\\sfdefault}\n\\usepackage[paperwidth=${sz[0]}in,paperheight=${sz[1]}in,margin=${c.margin}cm]{geometry}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n\\fontsize{${c.font}}{${(Number(c.font) * 1.2).toFixed(1)}}\\selectfont\n\\begin{tcolorbox}[colback=white,colframe=black,arc=3mm]\n${tex(c.school)}\\\\ ${tex(c.subject)} -- ${tex(c.level)} -- ${tex(c.test)} -- ${tex(c.period)}\\\\ Docente: ${tex(c.teacher)}\\\\ Fecha: ${tex(c.date)} -- Tiempo: ${tex(c.duration)} min\\\\ Calificación: \\rule{1cm}{.4pt} -- Puntos obtenidos: \\rule{1cm}{.4pt} -- Puntaje total: ${fmt(total())} -- Valor: ${tex(c.weight)}\\%\\\\ \\% obtenido: \\rule{1cm}{.4pt}\n\\end{tcolorbox}\nNombre: \\hrulefill\\quad Sección: \\rule{1cm}{.4pt}\\par Firma del encargado: \\hrulefill\\quad Cédula: \\hrulefill\n\\section*{Instrucciones generales} ${tex(c.instructions)}\n`;
+  let out = `\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[spanish]{babel}\n\\usepackage{helvet,xcolor,tabularx,tcolorbox}\n\\usepackage{amsmath,amssymb,mathtools}\n\\usepackage{graphicx}\n\\usepackage{tikz,pgfplots}\n\\usepackage[version=4]{mhchem}\n\\usepackage{siunitx}\n\\usepackage{enumitem,multicol}\n\\pgfplotsset{compat=1.18}\n\\sisetup{output-decimal-marker={,}}\n\\renewcommand{\\familydefault}{\\sfdefault}\n\\usepackage[paperwidth=${sz[0]}in,paperheight=${sz[1]}in,margin=${c.margin}cm]{geometry}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n\\fontsize{${c.font}}{${(Number(c.font) * 1.2).toFixed(1)}}\\selectfont\n\\begin{tcolorbox}[colback=white,colframe=black,arc=3mm]\n${tex(c.school)}\\\\ ${tex(c.subject)} -- ${tex(c.level)} -- ${tex(c.test)} -- ${tex(c.period)}\\\\ Docente: ${tex(c.teacher)}\\\\ Fecha: ${tex(c.date)} -- Tiempo: ${tex(c.duration)} min\\\\ Calificación: \\rule{1cm}{.4pt} -- Puntos obtenidos: \\rule{1cm}{.4pt} -- Puntaje total: ${fmt(total())} -- Valor: ${tex(c.weight)}\\%\\\\ \\% obtenido: \\rule{1cm}{.4pt}\n\\end{tcolorbox}\nNombre: \\hrulefill\\quad Sección: \\rule{1cm}{.4pt}\\par Firma del encargado: \\hrulefill\\quad Cédula: \\hrulefill\n\\section*{Instrucciones generales} ${window.STEMInstructions.latex(c.instructions, texPlain)}\n`;
   let last = '', lastBlock = '';
   items.forEach((z, i) => {
     if (z.break) out += '\\newpage\n';
@@ -679,7 +680,7 @@ function latex() {
 
     if (last !== sec.id) {
       out += `\\section*{${tex(sectionHeading(sec))} -- Valor ${fmt(sectionPoints(sec.id))} puntos}\n`;
-      out += `${tex(sec.instructions)}\\par\n`;
+      out += `${window.STEMInstructions.latex(sec.instructions, texPlain)}\\par\n`;
       last = sec.id;
     }
     const block = topicBlockInfo(z);
@@ -741,3 +742,7 @@ initDocumentSettings();
 initFigureManager();
 initBatchGenerator();
 initSpecifications();
+
+window.STEMInstructions.mount($('instructions'));
+window.STEMInstructions.mount($('sectionInstructions'));
+window.STEMInstructionTemplates.init();

@@ -218,6 +218,7 @@ function editExamSection(id) {
   $('sectionEditId').value = id;
   $('sectionTitle').value = s.title;
   $('sectionInstructions').value = s.instructions;
+  window.STEMInstructions.refresh('sectionInstructions');
 
   $('sectionDialog').showModal();
 }

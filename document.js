@@ -114,7 +114,7 @@ function institutionalHeader(c) {
     <h4 class="center">INSTRUCCIONES GENERALES</h4>
 
     <div class="instructions">
-      ${esc(c.instructions)}
+      ${window.STEMInstructions.render(c.instructions)}
     </div>
   `;
 }

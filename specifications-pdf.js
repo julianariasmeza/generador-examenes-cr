@@ -1,6 +1,6 @@
 'use strict';
 
-/* Exam STEM CR 2.8.4.5
+/* Exam STEM CR 2.8.4.6
    Documento institucional de especificaciones */
 
 function buildSpecificationsPrintHTML() {
