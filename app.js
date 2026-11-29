@@ -35,7 +35,13 @@ const types = [
 const topics = {
   'Matemática': ['Ecuaciones lineales', 'Geometría: áreas', 'Funciones lineales'],
   'Física': [
-    ...window.STEMPhysicsBank.topics()
+    ...new Set(
+      window.STEMPhysicsBank.topics().map(
+        topic =>
+          window.STEMHydrostaticsAliases?.[topic]
+          || topic
+      )
+    )
   ],
   'Química': ['Nomenclatura inorgánica', 'Balanceo de ecuaciones', 'Mol y masa molar']
 };
@@ -172,6 +178,7 @@ function make(k, p, topic) {
       topic === 'Gráficas de movimiento' ||
       window.STEMGravitationRubrics.has(topic) ||
       window.STEMEnergyRubrics.has(topic) ||
+      window.STEMHydrostaticsRubrics.has(topic) ||
       (
         window.STEMDynamicsRubrics.has(topic) &&
         topic !== 'Masa y peso'
@@ -230,6 +237,17 @@ function make(k, p, topic) {
 
   }
 
+  if (
+    ['dev','exercise','problem','restricted'].includes(k) &&
+    window.STEMHydrostaticsRubrics.has(topic)
+  ) {
+
+    z.q += window.STEMHydrostaticsRubrics.conceptual(z)
+      ? ' Justifique su respuesta.'
+      : ' Muestre el procedimiento correspondiente.';
+
+  }
+
   const n = Number(config.alternatives || 3);
   const options = shuffle([z.r, ...z.options.filter(o => o !== z.r).slice(0, n - 1)]);
   return {
@@ -245,7 +263,9 @@ function make(k, p, topic) {
               ? window.STEMGravitationRubrics.create(topic, p, z)
               : window.STEMEnergyRubrics.has(topic)
                 ? window.STEMEnergyRubrics.create(topic, p, z)
-                : [{
+                : window.STEMHydrostaticsRubrics.has(topic)
+                  ? window.STEMHydrostaticsRubrics.create(topic, p, z)
+                  : [{
                 label: 'Resuelve correctamente el ejercicio y presenta el procedimiento.',
                 p
               }]
@@ -455,6 +475,7 @@ function edit(i) {
   $('e_remove').checked = false;
   window.STEMGravitationEditor?.prepare(z);
   window.STEMEnergyEditor?.prepare(z);
+  window.STEMHydrostaticsEditor?.prepare(z);
   $('dialog').showModal();
 }
 
@@ -510,6 +531,7 @@ $('editForm').onsubmit = async e => {
 
   window.STEMGravitationEditor?.save(z);
   window.STEMEnergyEditor?.save(z);
+  window.STEMHydrostaticsEditor?.save(z);
   items[i] = z;
   $('dialog').close();
   render();

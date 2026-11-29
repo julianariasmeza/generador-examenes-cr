@@ -5,29 +5,37 @@
 
 function batchQuestionKey(z) {
 
+  const topic = String(z.topic || '').trim();
+
+  const canonicalTopic =
+    window.STEMHydrostaticsAliases?.[topic]
+    || topic;
+
   if (
     z.k !== 'corr' &&
     (
-      window.STEMGravitationRubrics?.has(z.topic) ||
-      window.STEMEnergyRubrics?.has(z.topic)
+      window.STEMGravitationRubrics?.has(topic) ||
+      window.STEMEnergyRubrics?.has(topic) ||
+      window.STEMHydrostaticsRubrics?.has(canonicalTopic)
     )
   ) {
 
     const statement = String(z.q || '')
+      .normalize('NFC')
+      .replace(/\s+/g,' ')
+      .trim()
       .replace(
-        /\\s*(Justifique su respuesta\\.|Muestre el procedimiento correspondiente\\.)\\s*$/i,
+        /(?:\s*(?:Justifique su respuesta\.|Muestre el procedimiento correspondiente\.))+$/i,
         ''
       )
-      .replace(/\\s+/g,' ')
       .trim();
 
     return JSON.stringify([
-      z.topic,
+      canonicalTopic,
       statement
     ]);
 
   }
-
 
   if (z.k === 'corr') {
     return JSON.stringify([

@@ -95,7 +95,7 @@ const {
 
         const topics = B.topics();
 
-        check(topics.length===45,
+        check(topics.length===61,
 
           'Cantidad incorrecta de temas: '+topics.length
         );
@@ -334,9 +334,9 @@ const {
 
       assert.equal(report.failures.length,0);
 
-      assert.equal(report.topics,45);
+      assert.equal(report.topics,61);
 
-      assert.equal(report.generated,13500);
+      assert.equal(report.generated,18300);
 
       assert.equal(report.rubricChecks,105000);
 

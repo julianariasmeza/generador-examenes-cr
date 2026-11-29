@@ -4,6 +4,20 @@ window.STEMPhysicsBank = (() => {
 
   const generators = new Map();
 
+  const aliases = new Map(Object.entries({
+  "Densidad y cuerpos geometricos": "Densidad y cuerpos geométricos",
+  "Presion en solidos": "Presión en sólidos",
+  "Presion y superficies de contacto": "Presión y superficies de contacto",
+  "Presion y fuerzas oblicuas": "Presión y fuerzas oblicuas",
+  "Presion hidrostatica": "Presión hidrostática",
+  "Presion atmosferica": "Presión atmosférica",
+  "Presion absoluta y manometrica": "Presión absoluta y manométrica",
+  "Principio de Arquimedes": "Principio de Arquímedes",
+  "Flotacion de cuerpos": "Flotación de cuerpos"
+}));
+
+  const canonical = topic => aliases.get(topic) ?? topic;
+
   const rand = (a, b) =>
     a + Math.floor(Math.random() * (b - a + 1));
 
@@ -40,11 +54,11 @@ window.STEMPhysicsBank = (() => {
   }
 
   function register(topic, generator) {
-    generators.set(topic, generator);
+    generators.set(canonical(topic), generator);
   }
 
   function has(topic) {
-    return generators.has(topic);
+    return generators.has(canonical(topic));
   }
 
   function question(topic) {
@@ -52,13 +66,13 @@ window.STEMPhysicsBank = (() => {
       throw new Error('Tema de Física no registrado.');
     }
 
-    return generators.get(topic)();
+    return generators.get(canonical(topic))();
   }
 
   return {
     rand, pick, fmt, shuffle, item,
-    register, has, question,
-    generator: topic => generators.get(topic), topics: () => [...generators.keys()]
+    register, has, question, canonical,
+    generator: topic => generators.get(canonical(topic)), topics: () => [...generators.keys()]
   };
 
 })();
