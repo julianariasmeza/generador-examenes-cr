@@ -635,3 +635,35 @@
   color: var(--muted);
   font-size: 11px;
 }
+
+
+/* Exam STEM CR 2.8.5.2 - Recomendacion PDF */
+
+.pdf-browser-notice {
+  display: grid;
+  gap: .4rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .8rem;
+  margin-top: .5rem;
+  background: var(--soft, #1E293B);
+  border: 1px solid var(--line, #334155);
+  border-left: 3px solid var(--accent, #2DD4BF);
+  border-radius: 8px;
+  font-size: .78rem;
+  line-height: 1.5;
+}
+
+.pdf-browser-notice strong {
+  color: var(--accent, #2DD4BF);
+}
+
+.pdf-browser-notice span {
+  color: var(--muted, #CBD5E1);
+}
+
+@media print {
+  .pdf-browser-notice {
+    display: none !important;
+  }
+}

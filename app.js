@@ -746,3 +746,38 @@ initSpecifications();
 window.STEMInstructions.mount($('instructions'));
 window.STEMInstructions.mount($('sectionInstructions'));
 window.STEMInstructionTemplates.init();
+
+
+/* Exam STEM CR 2.8.5.1 - Exportación PDF directa */
+
+$('downloadPDF').onclick = async () => {
+
+  if (!items.length) {
+    return say('Genere un examen antes de exportar.');
+  }
+
+  const button = $('downloadPDF');
+
+  button.disabled = true;
+  button.textContent = 'Generando PDF...';
+
+  try {
+
+    await window.STEMExamExport.exportExam(
+      {...config, document: documentSettings()},
+      show
+    );
+
+    say('PDF generado.');
+
+  } catch (error) {
+
+    console.error(error);
+    alert('Error al generar PDF: ' + error.message);
+
+  } finally {
+
+    button.disabled = false;
+    button.textContent = 'Exportar PDF directamente';
+  }
+};
