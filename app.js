@@ -766,7 +766,28 @@ function latex() {
     }
 
     out += `\\textbf{${questionNumbers[i]}.} ${tex(z.q)}${z.k === 'sel' ? '' : z.k === 'corr' ? ` (Valor: ${fmt(points(z))} puntos; ${fmt(z.p)} por acierto)` : ` (${fmt(points(z))} pts)`}\\par\n`;
-    if (z.image) out += '\\textit{Figura: insertar imagen manualmente.}\\par\n';
+    for(const f of questionFigures(z)){
+
+      const F=window.STEMChemistryFigures;
+
+      if(
+        F &&
+        f.chemistryFigure &&
+        F.molecules().includes(f.chemistryFigure)
+      ){
+
+        out+=F.tikz(f.chemistryFigure)+'\n';
+
+        if(f.caption){
+          out+=`\\begin{center}\\small ${tex(f.caption)}\\end{center}\n`;
+        }
+
+      }else{
+
+        out+='\\textit{Figura: insertar imagen manualmente.}\\par\n';
+
+      }
+    }
     if (z.k === 'corr') {
       out += window.STEMCorrespondence.latex(z, tex, show);
     } else if (z.k === 'sel') {

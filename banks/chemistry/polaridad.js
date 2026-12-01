@@ -79,6 +79,62 @@
 
   });
 
+
+  molecules.forEach(([formula,geometry,polarity],i)=>{
+
+    function attach(z){
+
+      return window.STEMChemistryFigures
+        ?window.STEMChemistryFigures.attach(z,formula)
+        :z;
+    }
+
+    B.register(`molecular-visual-geometry-${i+1}`,{
+      topic,
+      level:'10',
+      kind:'interpretation',
+      difficulty:'basic',
+
+      generate:()=>attach(B.item(
+        `Observe la representación espacial de ${formula}. Identifique su geometría molecular.`,
+        geometry,
+        `La disposición de los átomos corresponde a una geometría ${geometry.toLowerCase()}.`,
+        B.shuffle(
+          geometries.filter(x=>x!==geometry)
+        ).slice(0,3)
+      ))
+    });
+
+    B.register(`molecular-visual-polarity-${i+1}`,{
+      topic,
+      level:'10',
+      kind:'interpretation',
+      difficulty:'intermediate',
+
+      generate(){
+
+        const opposite=polarity==='Polar'
+          ?'No polar':'Polar';
+
+        const other=B.pick(
+          geometries.filter(x=>x!==geometry)
+        );
+
+        return attach(B.item(
+          `Analice la representación de ${formula} y determine su geometría y polaridad molecular.`,
+          `${geometry}; ${polarity}`,
+          `Geometría: ${geometry}. Polaridad: ${polarity}.`,
+          [
+            `${geometry}; ${opposite}`,
+            `${other}; ${polarity}`,
+            `${other}; ${opposite}`
+          ]
+        ));
+      }
+    });
+
+  });
+
   const concepts=[
     ['¿Qué determina la polaridad molecular?','La suma vectorial de los dipolos','Solo la masa molecular','Solo el número de átomos','Solo el número de neutrones'],
     ['¿Por qué CO₂ es no polar?','Sus dipolos se cancelan','No contiene enlaces','No contiene electrones','Su geometría es angular'],
