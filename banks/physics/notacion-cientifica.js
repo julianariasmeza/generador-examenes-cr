@@ -5,7 +5,7 @@
   const B = window.STEMPhysicsBank;
 
   const sci = (a, n) =>
-    `${B.fmt(a)} × 10^(${n})`;
+    `\\(${B.fmt(a).replace(",", "{,}")} \\times 10^{${n}}\\)`;
 
   B.register('Notación científica', () => {
 
@@ -60,7 +60,7 @@
       return B.item(
         `Calcule (${sci(a,n)}) × (${sci(b,m)}). Exprese el resultado en notación científica.`,
         r,
-        `${B.fmt(a)} × ${b} × 10^(${n+m}) = ${r}`,
+        `\\(${B.fmt(a).replace(",", "{,}")} \\times ${b} \\times 10^{${n+m}}\\) = ${r}`,
         [
           sci(c, e + 1),
           sci(c, e - 1),
