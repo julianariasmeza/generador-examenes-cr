@@ -101,13 +101,13 @@ const BALANCE = [
   ['H₂O₂ → H₂O + O₂', '2, 2, 1'], ['Ca + H₂O → Ca(OH)₂ + H₂', '1, 2, 1, 1']
 ];
 
-function question(topic) {
+function question(topic, filter = {}) {
 
   if (
     ['Química','Ciencias'].includes(config.subject) &&
     window.STEMChemistryBank.has(topic)
   ) {
-    return window.STEMChemistryBank.question(topic);
+    return window.STEMChemistryBank.question(topic, filter);
   }
 
 
@@ -181,7 +181,7 @@ function totals() {
 $('counts').oninput = totals;
 totals();
 
-function make(k, p, topic) {
+function make(k, p, topic, filter = {}) {
   if (!Object.values(topics).flat().includes(topic)) {
     throw new Error('No existe un banco para este tema.');
   }
@@ -205,7 +205,7 @@ function make(k, p, topic) {
     }
     return window.STEMCorrespondence.create(p, topic, question, shuffle);
   }
-  const z = question(topic);
+  const z = question(topic, filter);
 
   if (
     z.chemistryModel &&
@@ -594,7 +594,18 @@ $('exam').onclick = e => {
         return say('Este tema no tiene banco automático.');
       }
 
-      const n = make(z.k, z.p, z.topic);
+      const section = examSections().find(s => s.id === z.sid);
+      const block = section
+        ? topicBlocks(section).find(b => b.id === z.bid)
+        : null;
+
+      let n;
+
+      try {
+        n = make(z.k, z.p, z.topic, block?.filters || {});
+      } catch (error) {
+        return say(error.message);
+      }
       if (z.k === 'corr' || !items.some(x => x.q === n.q)) { n.sid = z.sid; n.bid = z.bid; items[i] = n; render(); return; }
     }
     say('No hay otra pregunta distinta disponible.');

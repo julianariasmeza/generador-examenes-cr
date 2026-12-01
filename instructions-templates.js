@@ -11,13 +11,13 @@
       'Se permite el uso de calculadora científica durante la aplicación de la prueba.'
     ];
 
-    if (subject === 'Química') {
+    if (['Química','Ciencias'].includes(subject)) {
       lines.push(
         'Se permite el uso de la tabla periódica que se adjunta a la prueba.'
       );
     }
 
-    if (subject === 'Física') {
+    if (['Física','Ciencias'].includes(subject)) {
       lines.push(
         'Muestre los procedimientos y exprese los resultados con las unidades correspondientes.'
       );
@@ -30,7 +30,7 @@
     }
 
     lines.push(
-      subject === 'Química'
+      ['Química','Ciencias'].includes(subject)
         ? 'No se permite el uso de dispositivos electrónicos, tablas periódicas adicionales ni otros recursos no autorizados.'
         : 'No se permite el uso de dispositivos electrónicos ni otros recursos no autorizados.',
       'Confíe en lo que usted sabe.',
@@ -57,7 +57,7 @@
 
     select.add(new Option('Seleccionar plantilla', ''));
 
-    for (const subject of ['Matemática','Física','Química']) {
+    for (const subject of ['Matemática','Física','Química','Ciencias']) {
       select.add(new Option(subject, subject));
     }
 

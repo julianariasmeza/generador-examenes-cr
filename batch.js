@@ -92,7 +92,8 @@ function generateTopicBatch(sid, bid, count) {
         const candidate = make(
           section.k,
           block.defaultPoints,
-          block.topic
+          block.topic,
+          block.filters || {}
         );
 
         const key = batchQuestionKey(candidate);

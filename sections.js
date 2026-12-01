@@ -133,7 +133,7 @@ function addSectionQuestion(id, automatic = false, bid = '') {
   if (automatic) {
     try {
       for (let i = 0; i < 200; i++) {
-        const candidate = make(s.k, p, block.topic);
+        const candidate = make(s.k, p, block.topic, block.filters || {});
 
         if (s.k === 'corr' ||
             !items.some(x => x.q === candidate.q)) {

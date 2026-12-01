@@ -181,27 +181,68 @@ function topicSummary() {
 
 }
 
+function readTopicFilters() {
+  return {
+    discipline: config.subject === 'Ciencias'
+      ? $('topicDiscipline').value
+      : config.subject === 'Química' ? 'chemistry'
+      : config.subject === 'Física' ? 'physics' : 'all',
+    level: $('topicLevelFilter').value,
+    difficulty: $('topicDifficulty').value,
+    kind: $('topicKind').value
+  };
+}
+
+function topicMatchesFilters(topic, f = {}) {
+  const Q = window.STEMChemistryBank;
+  const chemical = Q.has(topic);
+
+  if (f.discipline === 'physics' && chemical) return false;
+  if (f.discipline === 'chemistry' && !chemical) return false;
+
+  if (chemical) {
+    return Q.models({
+      topic,
+      level: f.level || 'all',
+      difficulty: f.difficulty || 'all',
+      kind: f.kind || 'all'
+    }).length > 0;
+  }
+
+  if (f.difficulty && f.difficulty !== 'all') return false;
+  if (f.kind && f.kind !== 'all') return false;
+
+  return !f.level || f.level === 'all' ||
+    String(window.STEMPhysicsLevels.level(topic)) ===
+    String(f.level);
+}
+
 function refreshTopicSuggestions() {
+  const subject = config.subject;
+  const scientific = ['Física','Química','Ciencias'].includes(subject);
 
-  const physics = config.subject === 'Física';
+  $('topicLevelWrapper').hidden = !scientific;
+  $('topicDisciplineWrapper').hidden = subject !== 'Ciencias';
 
-  const filter = $('topicLevelFilter');
-  const wrapper = $('topicLevelWrapper');
+  const chemistry = subject === 'Química' ||
+    (subject === 'Ciencias' &&
+      $('topicDiscipline').value !== 'physics');
 
-  wrapper.hidden = !physics;
+  $('topicChemistryFilters').hidden = !chemistry;
 
-  const level = physics ? filter.value : 'all';
+  if (!chemistry) {
+    $('topicDifficulty').value = 'all';
+    $('topicKind').value = 'all';
+  }
+
+  const filters = readTopicFilters();
 
   const list = availableBankTopics().filter(topic =>
-
-    !physics ||
-    level === 'all' ||
-    window.STEMPhysicsLevels.level(topic) === level
-
+    !scientific || topicMatchesFilters(topic, filters)
   );
 
-
   const panel = $('topicSuggestions');
+
   const normalize = value => String(value)
     .normalize('NFD')
     .replace(/[\\u0300-\\u036f]/g, '')
@@ -216,16 +257,24 @@ function refreshTopicSuggestions() {
   panel.replaceChildren();
 
   filtered.forEach(topic => {
+    const Q = window.STEMChemistryBank;
+    const chemical = Q.has(topic);
     const option = document.createElement('button');
+
     option.type = 'button';
     option.className = 'topic-option';
 
-    const level = physics
-      ? window.STEMPhysicsLevels.level(topic)
-      : null;
+    const levels = chemical
+      ? [...new Set(Q.models({topic}).map(m => m.level))]
+      : [window.STEMPhysicsLevels.level(topic)].filter(Boolean);
 
     option.textContent = topic +
-      (level ? ' · ' + level + '.º' : '');
+      (subject === 'Ciencias'
+        ? ' · ' + (chemical ? 'Química' : 'Física')
+        : '') +
+      (scientific && levels.length
+        ? ' · ' + levels.map(n => n + '.º').join('/')
+        : '');
 
     option.onclick = () => {
       $('topicName').value = topic;
@@ -238,14 +287,12 @@ function refreshTopicSuggestions() {
   if (!filtered.length) {
     const empty = document.createElement('div');
     empty.className = 'topic-block-meta';
-    empty.textContent =
-      'Sin coincidencias. Podés escribir un tema personalizado.';
+    empty.textContent = 'Sin coincidencias. Revisá los filtros.';
     panel.append(empty);
   }
 
   $('topicLevelCount').textContent =
     list.length + ' temas disponibles';
-
 }
 
 function openTopicDialog(sid, bid = '') {
@@ -265,7 +312,10 @@ function openTopicDialog(sid, bid = '') {
 
   $('topicVisible').checked = block?.visible || false;
 
-  $('topicLevelFilter').value = 'all';
+  $('topicLevelFilter').value = block?.filters?.level || 'all';
+  $('topicDiscipline').value = block?.filters?.discipline || 'all';
+  $('topicDifficulty').value = block?.filters?.difficulty || 'all';
+  $('topicKind').value = block?.filters?.kind || 'all';
   $('topicShowAll').dataset.all = '1';
   $('topicSuggestions').hidden = true;
 
@@ -414,9 +464,17 @@ function initTopicBlocks() {
         <input type="hidden" id="topicBlockId">
 
         <div id="topicLevelWrapper">
+          <label id="topicDisciplineWrapper">
+            Disciplina
+            <select id="topicDiscipline">
+              <option value="all">Física y Química</option>
+              <option value="physics">Física</option>
+              <option value="chemistry">Química</option>
+            </select>
+          </label>
 
           <label>
-            Filtrar banco de Física
+            Nivel académico
 
             <select id="topicLevelFilter">
               <option value="all">Ambos niveles</option>
@@ -425,6 +483,27 @@ function initTopicBlocks() {
             </select>
 
           </label>
+
+          <div id="topicChemistryFilters">
+            <label>Dificultad (Química)
+              <select id="topicDifficulty">
+                <option value="all">Mixta</option>
+                <option value="basic">Básica</option>
+                <option value="intermediate">Intermedia</option>
+                <option value="advanced">Avanzada</option>
+              </select>
+            </label>
+
+            <label>Tipo de pregunta (Química)
+              <select id="topicKind">
+                <option value="all">Todos</option>
+                <option value="conceptual">Conceptual</option>
+                <option value="interpretation">Interpretación</option>
+                <option value="calculation">Cálculo</option>
+                <option value="problem">Problema</option>
+              </select>
+            </label>
+          </div>
 
           <div id="topicLevelCount"
             class="topic-block-meta"
@@ -496,7 +575,10 @@ function initTopicBlocks() {
   `);
 
 
-  $('topicLevelFilter').onchange = () => {
+  for (const id of [
+    'topicLevelFilter','topicDiscipline',
+    'topicDifficulty','topicKind'
+  ]) $(id).onchange = () => {
     $('topicShowAll').dataset.all = '1';
     refreshTopicSuggestions();
     $('topicSuggestions').hidden = false;
@@ -535,6 +617,17 @@ function initTopicBlocks() {
 
     if (!topic || !Number.isFinite(p) || p <= 0) return;
 
+    const filters = readTopicFilters();
+
+    if (
+      hasBankTopic(topic) &&
+      ['Física','Química','Ciencias'].includes(config.subject) &&
+      !topicMatchesFilters(topic, filters)
+    ) {
+      alert('El tema no coincide con los filtros seleccionados.');
+      return;
+    }
+
     const blocks = topicBlocks(section);
 
     let block = blocks.find(
@@ -547,6 +640,7 @@ function initTopicBlocks() {
     }
 
     block.topic = topic;
+    block.filters = filters;
     block.subtopic = $('topicSubtopic').value.trim();
     block.indicator = $('topicIndicator').value.trim();
     block.defaultPoints = p;

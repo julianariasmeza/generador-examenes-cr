@@ -131,7 +131,7 @@ window.STEMChemistryBank = (() => {
       (!filter.kind || filter.kind==='all' ||
         m.kind===filter.kind) &&
       (!filter.level || filter.level==='all' ||
-        m.level===filter.level) &&
+        String(m.level)===String(filter.level)) &&
       (!filter.difficulty || filter.difficulty==='all' ||
         m.difficulty===filter.difficulty)
     );
