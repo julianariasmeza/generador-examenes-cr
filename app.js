@@ -341,13 +341,13 @@ function generate() {
   for (const [k] of types) {
     for (let i = 0; i < num(k); i++) {
       let z, tries = 0;
-      do { z = make(k, num(k + 'p'), val('topic')); } while (k !== 'corr' && seen.has(z.q) && ++tries < 200);
-      if (k !== 'corr' && seen.has(z.q)) {
+      do { z = make(k, num(k + 'p'), val('topic')); } while (k !== 'corr' && seen.has(batchQuestionKey(z)) && ++tries < 200);
+      if (k !== 'corr' && seen.has(batchQuestionKey(z))) {
         config = old;
         say(`El banco de este tema solo alcanza para ${next.length} preguntas distintas. Reducí la cantidad total o elegí otro tema.`);
         return;
       }
-      seen.add(z.q);
+      seen.add(batchQuestionKey(z));
       next.push(z);
     }
   }
@@ -710,7 +710,70 @@ const texPlain = s => String(s ?? '')
 
 const tex = s => window.STEMMath.exportTex(s, texPlain);
 
-function latex() {
+function normalizeScientificLatex(source){
+
+  const superscripts={
+    '⁰':'0','¹':'1','²':'2','³':'3',
+    '⁴':'4','⁵':'5','⁶':'6','⁷':'7',
+    '⁸':'8','⁹':'9','⁺':'+','⁻':'-',
+    '⁼':'=','⁽':'(','⁾':')','ⁿ':'n'
+  };
+
+  const subscripts={
+    '₀':'0','₁':'1','₂':'2','₃':'3',
+    '₄':'4','₅':'5','₆':'6','₇':'7',
+    '₈':'8','₉':'9','₊':'+','₋':'-',
+    'ₐ':'a','ₑ':'e','ₕ':'h','ᵢ':'i',
+    'ⱼ':'j','ₖ':'k','ₗ':'l','ₘ':'m',
+    'ₙ':'n','ₒ':'o','ₚ':'p','ᵣ':'r',
+    'ₛ':'s','ₜ':'t','ᵤ':'u','ᵥ':'v',
+    'ₓ':'x','₌':'=','₍':'(','₎':')'
+  };
+
+  const symbols={
+    '→':'\\ensuremath{\\rightarrow}',
+    '←':'\\ensuremath{\\leftarrow}',
+    '⇌':'\\ensuremath{\\rightleftharpoons}',
+    '↔':'\\ensuremath{\\leftrightarrow}',
+    '↑':'\\ensuremath{\\uparrow}',
+    '↓':'\\ensuremath{\\downarrow}',
+    '×':'\\ensuremath{\\times}',
+    '÷':'\\ensuremath{\\div}',
+    '−':'\\ensuremath{-}',
+    '≡':'\\ensuremath{\\equiv}',
+    '≠':'\\ensuremath{\\ne}',
+    '≤':'\\ensuremath{\\le}',
+    '≥':'\\ensuremath{\\ge}',
+    '≈':'\\ensuremath{\\approx}',
+    '∞':'\\ensuremath{\\infty}',
+    'σ':'\\ensuremath{\\sigma}',
+    'π':'\\ensuremath{\\pi}',
+    'Δ':'\\ensuremath{\\Delta}',
+    'μ':'\\ensuremath{\\mu}',
+    'Ω':'\\ensuremath{\\Omega}',
+    '·':'\\ensuremath{\\cdot}',
+    '√':'\\ensuremath{\\surd}'
+  };
+
+  return String(source)
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ]+/g,
+      x=>'\\textsuperscript{'+
+        [...x].map(c=>superscripts[c]).join('')+'}'
+    )
+    .replace(/[₀₁₂₃₄₅₆₇₈₉₊₋ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ₌₍₎]+/g,
+      x=>'\\textsubscript{'+
+        [...x].map(c=>subscripts[c]).join('')+'}'
+    )
+    .replace(/[→←⇌↔↑↓×÷−≡≠≤≥≈∞σπΔμΩ·√]/g,
+      x=>symbols[x]
+    );
+}
+
+function latex(){
+  return normalizeScientificLatex(latexRaw());
+}
+
+function latexRaw() {
   const questionNumbers = questionNumbersBySection();
   const c = config, sz = [...sizes[c.paper]];
   if (c.orientation === 'Horizontal') sz.reverse();
