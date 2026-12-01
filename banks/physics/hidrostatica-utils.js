@@ -497,8 +497,8 @@
 
     return B.item(
       q +
-      ' Utilice dos decimales cuando sea suficiente; conserve hasta cuatro cifras significativas si necesita mayor precisión. ' +
-      'En notación científica utilice hasta seis cifras significativas.',
+      '' +
+      '',
       r,
       solution+' = '+r,
       wrong.slice(0,3)

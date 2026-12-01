@@ -41,7 +41,7 @@
     const mode = B.rand(0, 10);
 
     const rounding =
-      ' Redondee a dos decimales.';
+      '';
 
     const x = a * Math.cos(rad(theta));
     const y = a * Math.sin(rad(theta));

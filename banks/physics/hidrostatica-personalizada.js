@@ -226,9 +226,9 @@ for(const candidate of candidates){
 
     const q = definition.question(data)+
 
-      ' Utilice dos decimales cuando sea suficiente; conserve hasta cuatro cifras significativas si necesita mayor precisión. '+
+      ''+
 
-      'En notación científica utilice hasta seis cifras significativas.';
+      '';
 
     const solution = [
 

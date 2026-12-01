@@ -8,7 +8,7 @@
   const f = n =>
     B.fmt(Math.round(n * 100) / 100);
 
-  const round = ' Redondee a dos decimales.';
+  const round = '';
 
   const gravity =
     ' Considere g = 9,8 m/s² y desprecie la resistencia del aire.';

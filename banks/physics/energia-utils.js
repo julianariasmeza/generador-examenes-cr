@@ -83,7 +83,7 @@
 
     return B.item(
 
-      q+' Redondee a dos decimales cuando sea necesario.',
+      q+'',
 
       r,
 

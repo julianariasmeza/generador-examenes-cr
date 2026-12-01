@@ -162,9 +162,9 @@
 
       ' Utilice G = 6,67430 × 10⁻¹¹ N·m²/kg². '+
 
-      'Redondee a dos decimales cuando corresponda; '+
+      ''+
 
-      'en notación científica utilice seis cifras significativas.';
+      '';
 
     const value = z[target];
 

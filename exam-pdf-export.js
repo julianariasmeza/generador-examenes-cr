@@ -355,6 +355,26 @@ window.STEMExamExport = (() => {
       config, content
     );
 
+
+    const settings = config.document || {};
+
+    if (settings.showPageNumbers === false) {
+      delete definition.footer;
+    } else {
+      definition.footer = (current, total) => ({
+        text: settings.pageNumberFormat === 'simple'
+          ? String(current)
+          : settings.pageNumberFormat === 'page'
+            ? 'Página ' + current
+            : 'Página ' + current + ' de ' + total,
+        alignment: ['left','center','right'].includes(
+          settings.pageNumberPosition
+        ) ? settings.pageNumberPosition : 'center',
+        fontSize: 9,
+        margin: [margin, 5, margin, 0]
+      });
+    }
+
     await new Promise((resolve, reject) => {
 
       try {

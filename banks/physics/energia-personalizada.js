@@ -298,7 +298,7 @@
         ? ' Considere g = 9,8 m/s².'
         : '')+
 
-      ' Redondee a dos decimales cuando corresponda; en notación científica utilice seis cifras significativas.';
+      '';
 
     const solution = [
 

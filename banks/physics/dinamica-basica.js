@@ -13,7 +13,7 @@
     ' Considere g = 9,8 m/s².';
 
   const rounding =
-    ' Redondee a dos decimales cuando sea necesario.';
+    '';
 
   function numeric(q, value, unit, solution, errors = []) {
 

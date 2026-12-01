@@ -292,7 +292,7 @@
 
     return B.item(
 
-      q + ' Exprese el resultado con dos decimales o cuatro cifras significativas si utiliza notación científica.',
+      q + '',
 
       r,
 

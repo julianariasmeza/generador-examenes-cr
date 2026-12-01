@@ -87,7 +87,7 @@
 
       if (mode === 1) {
         return question(
-          `Determine la velocidad del móvil entre 0 s y ${t} s. Redondee a dos decimales.`,
+          `Determine la velocidad del móvil entre 0 s y ${t} s.`,
           a/t, 'm/s',
           `v = Δx/Δt = ${a}/${t}`,
           points, config
@@ -113,7 +113,7 @@
       }
 
       return question(
-        `Determine la velocidad del móvil entre ${2*t} s y ${3*t} s. Redondee a dos decimales.`,
+        `Determine la velocidad del móvil entre ${2*t} s y ${3*t} s.`,
         (-b-a)/t, 'm/s',
         `v = (−${b} − ${a})/(${3*t} − ${2*t})`,
         points, config
@@ -161,7 +161,7 @@
       }
 
       return question(
-        `Determine la rapidez media durante los ${3*t} s. Redondee a dos decimales.`,
+        `Determine la rapidez media durante los ${3*t} s.`,
         2*a/3, 'm/s',
         `Rapidez media = d/t = ${2*a*t}/${3*t}`,
         points, config
@@ -199,7 +199,7 @@
     }
 
     return question(
-      `Determine la aceleración entre ${2*t} s y ${3*t} s. Redondee a dos decimales.`,
+      `Determine la aceleración entre ${2*t} s y ${3*t} s.`,
       -b/t, 'm/s²',
       `a = Δv/Δt = (−${b} − 0)/${t}`,
       points, config

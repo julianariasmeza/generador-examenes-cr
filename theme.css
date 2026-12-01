@@ -317,3 +317,66 @@
   }
 
 }
+
+/* Exam STEM CR 2.8.5 - Jerarquia visual */
+
+@media screen {
+
+  .config h3 {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
+    color: #F8FAFC !important;
+    font-size: 1rem !important;
+    font-weight: 750;
+    letter-spacing: .035em;
+    line-height: 1.45;
+    margin: 1.65rem 0 .9rem;
+    padding: .7rem .2rem .7rem 0;
+    border-bottom: 1px solid #475569;
+  }
+
+  .config h3::before {
+    content: "";
+    display: block;
+    width: 4px;
+    min-height: 26px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    background: #2DD4BF;
+  }
+
+}
+
+@media screen and (max-width: 600px) {
+
+  .config h3 {
+    font-size: .95rem !important;
+    letter-spacing: .02em;
+    margin-top: 1.4rem;
+  }
+
+}
+
+@media screen {
+  #reviewExam {
+    border: 1px solid #2DD4BF;
+    color: #2DD4BF;
+    font-weight: 700;
+  }
+
+  #reviewDialog {
+    max-width: min(680px, 92vw);
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+
+  #reviewContent {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  #reviewContent li {
+    margin-bottom: .5rem;
+  }
+}

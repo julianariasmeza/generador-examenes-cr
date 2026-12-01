@@ -366,6 +366,7 @@ function questionReferences(indices) {
 }
 
 function render(clean) {
+  items.forEach(z => STEMValidation.normalizeQuestion(z));
   dirty = !clean && Boolean(config.paper);
   if (!config.paper) {
     $('exam').innerHTML = '';
@@ -386,6 +387,7 @@ function render(clean) {
 
   const especifica = { corr: 'Complete las correspondencias según las indicaciones.', sel: 'Marque con una X la opción correcta.', id: 'Identifique lo solicitado.', short: 'Escriba la respuesta en el espacio indicado.', restricted: 'Responda únicamente lo que se solicita.', exercise: 'Resuelva los ejercicios y muestre los procedimientos.', problem: 'Analice cada problema, plantee la solución y justifique su respuesta.', dev: 'Muestre todos los procedimientos y las unidades correspondientes.' };
   const questionNumbers = questionNumbersBySection();
+
   let last = '', lastBlock = '';
   items.forEach((z, i) => {
     const sec = sectionInfo(z);
@@ -576,6 +578,7 @@ $('exam').onclick = e => {
 /* ---------- Botones principales ---------- */
 $('generate').onclick = generate;
 $('print').onclick = () => {
+  if (!STEMValidation.allowExport()) return;
   if (items.length) {
     const errors = validateTopicBlocks();
 
@@ -673,6 +676,37 @@ function latex() {
   const c = config, sz = [...sizes[c.paper]];
   if (c.orientation === 'Horizontal') sz.reverse();
   let out = `\\documentclass{article}\n\\usepackage[utf8]{inputenc}\n\\usepackage[T1]{fontenc}\n\\usepackage[spanish]{babel}\n\\usepackage{helvet,xcolor,tabularx,tcolorbox}\n\\usepackage{amsmath,amssymb,mathtools}\n\\usepackage{graphicx}\n\\usepackage{tikz,pgfplots}\n\\usepackage[version=4]{mhchem}\n\\usepackage{siunitx}\n\\usepackage{enumitem,multicol}\n\\pgfplotsset{compat=1.18}\n\\sisetup{output-decimal-marker={,}}\n\\renewcommand{\\familydefault}{\\sfdefault}\n\\usepackage[paperwidth=${sz[0]}in,paperheight=${sz[1]}in,margin=${c.margin}cm]{geometry}\n\\setlength{\\parindent}{0pt}\n\\begin{document}\n\\fontsize{${c.font}}{${(Number(c.font) * 1.2).toFixed(1)}}\\selectfont\n\\begin{tcolorbox}[colback=white,colframe=black,arc=3mm]\n${tex(c.school)}\\\\ ${tex(c.subject)} -- ${tex(c.level)} -- ${tex(c.test)} -- ${tex(c.period)}\\\\ Docente: ${tex(c.teacher)}\\\\ Fecha: ${tex(c.date)} -- Tiempo: ${tex(c.duration)} min\\\\ Calificación: \\rule{1cm}{.4pt} -- Puntos obtenidos: \\rule{1cm}{.4pt} -- Puntaje total: ${fmt(total())} -- Valor: ${tex(c.weight)}\\%\\\\ \\% obtenido: \\rule{1cm}{.4pt}\n\\end{tcolorbox}\nNombre: \\hrulefill\\quad Sección: \\rule{1cm}{.4pt}\\par Firma del encargado: \\hrulefill\\quad Cédula: \\hrulefill\n\\section*{Instrucciones generales} ${window.STEMInstructions.latex(c.instructions, texPlain)}\n`;
+  const pageSettings = documentSettings();
+
+  const position = {
+    left: 'L',
+    center: 'C',
+    right: 'R'
+  }[pageSettings.pageNumberPosition] || 'C';
+
+  const pageFormats = {
+    simple: '\\thepage',
+    page: 'Página \\thepage',
+    total: 'Página \\thepage\\ de \\pageref{LastPage}'
+  };
+
+  const pageText =
+    pageFormats[pageSettings.pageNumberFormat] ||
+    pageFormats.total;
+
+  const pagePreamble = pageSettings.showPageNumbers
+    ? '\\usepackage{fancyhdr,lastpage}\n' +
+      '\\pagestyle{fancy}\n' +
+      '\\fancyhf{}\n' +
+      '\\renewcommand{\\headrulewidth}{0pt}\n' +
+      '\\fancyfoot[' + position + ']{' + pageText + '}\n'
+    : '\\pagestyle{empty}\n';
+
+  out = out.replace(
+    '\\begin{document}',
+    () => pagePreamble + '\\begin{document}'
+  );
+
   let last = '', lastBlock = '';
   items.forEach((z, i) => {
     if (z.break) out += '\\newpage\n';
@@ -716,6 +750,7 @@ function latex() {
   return out + '\\end{document}\n';
 }
 $('latex').onclick = () => {
+  if (!STEMValidation.allowExport()) return;
   if (items.length) {
     const errors = validateTopicBlocks();
 
@@ -736,6 +771,7 @@ $('downloadTex').onclick = () => {
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 };
 
+STEMValidation.init();
 initTopicBlocks();
 initSections();
 initDocumentSettings();
@@ -751,6 +787,7 @@ window.STEMInstructionTemplates.init();
 /* Exam STEM CR 2.8.5.1 - Exportación PDF directa */
 
 $('downloadPDF').onclick = async () => {
+  if (!STEMValidation.allowExport()) return;
 
   if (!items.length) {
     return say('Genere un examen antes de exportar.');
