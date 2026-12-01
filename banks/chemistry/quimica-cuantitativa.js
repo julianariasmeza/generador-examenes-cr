@@ -6,6 +6,24 @@
   const f=n=>U.fmt(n);
   const NA=6.022e23;
 
+  function editable(parameters,defaults,generate){
+    const data=parameters||defaults;
+    const values={};
+
+    for(const key of Object.keys(defaults)){
+      values[key]=U.positive(data[key]);
+
+      if(values[key]<0.001 || values[key]>1000000){
+        throw new Error('Parámetro fuera del rango admitido.');
+      }
+    }
+
+    return {
+      ...generate(values),
+      chemistryData:values
+    };
+  }
+
   function register(id,topic,kind,difficulty,generate){
     B.register('quantitative-'+id,{
       topic,level:'11',kind,difficulty,generate
@@ -126,7 +144,11 @@
       register(
         id+'-'+c[0],
         molTopic,'calculation',difficulty,
-        ()=>generate(c,B.rand(1,20)/2)
+        parameters=>editable(
+          parameters,
+          {n:B.rand(1,20)/2},
+          d=>generate(c,d.n)
+        )
       );
     }
   }
@@ -180,7 +202,11 @@
       register(
         id+'-'+c[0],
         particleTopic,'problem','intermediate',
-        ()=>generate(c,B.rand(1,20)/2)
+        parameters=>editable(
+          parameters,
+          {n:B.rand(1,20)/2},
+          d=>generate(c,d.n)
+        )
       );
     }
   }
@@ -393,7 +419,11 @@
             `stoich-${i}-${a}-${b}-${id}`,
             'Estequiometría',
             'problem','intermediate',
-            ()=>generate(B.rand(1,10)/2)
+            parameters=>editable(
+              parameters,
+              {n:B.rand(1,10)/2},
+              d=>generate(d.n)
+            )
           );
         }
 
@@ -496,9 +526,18 @@
   for(const [id,topic,generate] of concentrationModels){
     register(
       id,topic,'problem','basic',
-      ()=>generate(
-        B.rand(2,25),
-        B.rand(2,20)*100
+      parameters=>editable(
+        parameters,
+        {
+          p:B.rand(2,25),
+          total:B.rand(2,20)*100
+        },
+        d=>{
+          if(d.p>=100){
+            throw new Error('Porcentaje fuera del rango admitido.');
+          }
+          return generate(d.p,d.total);
+        }
       )
     );
   }
@@ -517,9 +556,11 @@
     register(
       'molarity-'+formula,
       'Molaridad','problem','intermediate',
-      ()=>{
-        const C=B.rand(1,20)/10;
-        const V=B.rand(1,10)/2;
+      parameters=>editable(
+        parameters,
+        {C:B.rand(1,20)/10,V:B.rand(1,10)/2},
+        d=>{
+        const {C,V}=d;
         const m=C*V*M;
 
         return number(
@@ -528,15 +569,18 @@
           `n=${f(m)}/${f(M)}=${f(C*V)} mol; V=${f(V)} L; C=n/V=${f(C)} mol/L`,
           'mol/L'
         );
-      }
+        }
+      )
     );
 
     register(
       'molarity-mass-'+formula,
       'Molaridad','problem','intermediate',
-      ()=>{
-        const C=B.rand(1,20)/10;
-        const V=B.rand(1,10)/2;
+      parameters=>editable(
+        parameters,
+        {C:B.rand(1,20)/10,V:B.rand(1,10)/2},
+        d=>{
+        const {C,V}=d;
         const m=C*V*M;
 
         return number(
@@ -545,7 +589,8 @@
           `n=CV=${f(C)}×${f(V)}=${f(C*V)} mol; m=nM=${f(m)} g`,
           'g'
         );
-      }
+        }
+      )
     );
 
   }
@@ -553,11 +598,21 @@
   register(
     'dilution-final-volume',
     'Diluciones','problem','intermediate',
-    ()=>{
-      const C2=B.rand(1,5)/10;
-      const k=B.rand(2,8);
+    parameters=>editable(
+      parameters,
+      {
+        C2:B.rand(1,5)/10,
+        k:B.rand(2,8),
+        V1:B.rand(1,5)*50
+      },
+      d=>{
+      const {C2,k,V1}=d;
+
+      if(k<=1){
+        throw new Error('El factor de dilución debe ser mayor que 1.');
+      }
+
       const C1=C2*k;
-      const V1=B.rand(1,5)*50;
       const V2=V1*k;
 
       return number(
@@ -566,17 +621,28 @@
         `V₂=C₁V₁/C₂=${f(C1)}×${V1}/${f(C2)}=${V2} mL`,
         'mL'
       );
-    }
+      }
+    )
   );
 
   register(
     'dilution-final-concentration',
     'Diluciones','problem','intermediate',
-    ()=>{
-      const C2=B.rand(1,5)/10;
-      const k=B.rand(2,8);
+    parameters=>editable(
+      parameters,
+      {
+        C2:B.rand(1,5)/10,
+        k:B.rand(2,8),
+        V1:B.rand(1,5)*50
+      },
+      d=>{
+      const {C2,k,V1}=d;
+
+      if(k<=1){
+        throw new Error('El factor de dilución debe ser mayor que 1.');
+      }
+
       const C1=C2*k;
-      const V1=B.rand(1,5)*50;
       const V2=V1*k;
 
       return number(
@@ -585,7 +651,8 @@
         `C₂=C₁V₁/V₂=${f(C1)}×${V1}/${V2}=${f(C2)} mol/L`,
         'mol/L'
       );
-    }
+      }
+    )
   );
 
   concepts('Porcentaje masa/masa','mm',[

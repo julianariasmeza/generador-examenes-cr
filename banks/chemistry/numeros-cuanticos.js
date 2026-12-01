@@ -34,8 +34,12 @@
     register(
       `last-electron-${j+1}`,
       'calculation','intermediate',
-      ()=>{
-        const e=B.pick(C.elements());
+      parameters=>{
+        const e=parameters
+          ?C.elements().find(x=>x.symbol===parameters.symbol)
+          :B.pick(C.elements());
+
+        if(!e) throw new Error('Elemento incompatible.');
         const a=quantum(e.Z);
         const r=format(a);
 
@@ -45,12 +49,15 @@
           format([a[0]+2,a[1],a[2],a[3]])
         ];
 
-        return B.item(
+        return {
+          ...B.item(
           `Determine (n; l; mₗ; mₛ) del último electrón de ${e.symbol} (Z=${e.Z}), según el orden de llenado. Ordene los orbitales desde mₗ = −l hasta +l y coloque primero los espines +½.`,
           r,
           `${C.text(C.configuration(e.Z))}. Números cuánticos: ${r}.`,
           wrong
-        );
+          ),
+          chemistryData:{symbol:e.symbol}
+        };
       }
     );
   }

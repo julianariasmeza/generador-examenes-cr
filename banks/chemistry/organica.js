@@ -169,17 +169,27 @@
       register(
         `${family.id}-mass-${n}`,
         family.topic,'problem','intermediate',
-        ()=>{
-          const mol=B.rand(1,10);
+        parameters=>{
+          const mol=parameters
+            ?U.positive(parameters.mol)
+            :B.rand(1,10);
+
+          if(mol<0.001 || mol>1000000){
+            throw new Error('Cantidad de sustancia fuera de rango.');
+          }
+
           const M=12*n+h;
           const r=mol*M;
 
-          return B.item(
-            `Calcule la masa de ${mol} mol de ${formula(n,h)}. Utilice C=12 g/mol y H=1 g/mol.`,
-            `${r} g`,
-            `M=12×${n}+${h}=${M} g/mol; m=${mol}×${M}=${r} g.`,
-            [r+M,r+2*M,r+3*M].map(x=>`${x} g`)
-          );
+          return {
+            ...B.item(
+            `Calcule la masa de ${U.fmt(mol)} mol de ${formula(n,h)}. Utilice C=12 g/mol y H=1 g/mol.`,
+            `${U.fmt(r)} g`,
+            `M=12×${n}+${h}=${M} g/mol; m=${U.fmt(mol)}×${M}=${U.fmt(r)} g.`,
+            [r+M,r+2*M,r+3*M].map(x=>`${U.fmt(x)} g`)
+            ),
+            chemistryData:{mol}
+          };
         }
       );
 

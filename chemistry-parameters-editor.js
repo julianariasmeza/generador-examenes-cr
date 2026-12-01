@@ -10,7 +10,7 @@
   let pending=null;
   let applied=null;
 
-  function supported(z){
+  function atomic(z){
     return Boolean(
       z &&
       z.k!=='corr' &&
@@ -18,6 +18,170 @@
       B.get(z.chemistryModel) &&
       z.chemistryData
     );
+  }
+
+  function supported(z){
+    return Boolean(
+      z && z.k!=='corr' &&
+      B.get(z.chemistryModel) &&
+      z.chemistryData &&
+      (
+        atomic(z) ||
+        /^average-mass-[2-5]-isotopes-/.test(z.chemistryModel) ||
+        /^electron-(complete|abbreviated)-[0-9]+$/.test(z.chemistryModel) ||
+        /^quantum-last-electron-/.test(z.chemistryModel) ||
+        z.chemistryModel.startsWith('quantitative-') ||
+        /^organic-(alkane|alkene|alkyne)-mass-/.test(z.chemistryModel)
+      )
+    );
+  }
+
+  const labels={
+    n:'Cantidad base de sustancia (mol)',
+    mol:'Cantidad de sustancia (mol)',
+    p:'Porcentaje de concentración (%)',
+    total:'Cantidad total de disolución',
+    C:'Concentración (mol/L)',
+    V:'Volumen de disolución (L)',
+    C2:'Concentración final (mol/L)',
+    k:'Factor de dilución',
+    V1:'Volumen inicial (mL)'
+  };
+
+  function field(key,label,value){
+
+    const wrapper=document.createElement('label');
+    wrapper.textContent=label;
+
+    const input=document.createElement('input');
+
+    input.type='text';
+    input.inputMode='decimal';
+    input.dataset.chemKey=key;
+    input.value=String(value).replace('.',',');
+    input.oninput=invalidate;
+
+    wrapper.append(input);
+
+    $('chemGenericFields').append(wrapper);
+  }
+
+  function genericFields(z){
+
+    const box=$('chemGenericFields');
+    box.replaceChildren();
+
+    const data=z.chemistryData;
+
+    if(Array.isArray(data.masses)){
+
+      data.masses.forEach((m,i)=>{
+        field(
+          'mass-'+i,
+          'Masa del isótopo '+(i+1)+' (u)',
+          m
+        );
+
+        field(
+          'abundance-'+i,
+          'Abundancia del isótopo '+(i+1)+' (%)',
+          data.abundances[i]
+        );
+      });
+
+      return;
+    }
+
+    if(data.symbol){
+
+      const label=document.createElement('label');
+      label.textContent='Elemento químico';
+
+      const select=document.createElement('select');
+      select.dataset.chemKey='symbol';
+
+      const min=z.chemistryModel.startsWith(
+        'electron-abbreviated-'
+      )?3:1;
+
+      for(const e of window.STEMElectronConfig.elements()){
+        if(e.Z>=min){
+          select.add(new Option(
+            e.Z+' — '+e.name+' ('+e.symbol+')',
+            e.symbol
+          ));
+        }
+      }
+
+      select.value=data.symbol;
+      select.onchange=invalidate;
+
+      label.append(select);
+      box.append(label);
+
+      return;
+    }
+
+    for(const [key,value] of Object.entries(data)){
+
+      let label=labels[key]||key;
+
+      if(key==='total'){
+        label=z.topic==='Porcentaje masa/masa'
+          ?'Masa total de disolución (g)'
+          :'Volumen total de disolución (mL)';
+      }
+
+      field(key,label,value);
+    }
+  }
+
+  function genericParameters(){
+
+    const data=structuredClone(current.chemistryData);
+
+    for(const input of $('chemGenericFields')
+      .querySelectorAll('[data-chem-key]')){
+
+      const key=input.dataset.chemKey;
+
+      if(key==='symbol'){
+        data.symbol=input.value;
+        continue;
+      }
+
+      const raw=input.value.trim().replace(',','.');
+
+      if(!raw || !Number.isFinite(Number(raw))){
+        throw new Error('Introduzca valores numéricos válidos.');
+      }
+
+      const value=Number(raw);
+
+      if(key.startsWith('mass-')){
+        data.masses[Number(key.split('-')[1])]=value;
+      }else if(key.startsWith('abundance-')){
+        data.abundances[Number(key.split('-')[1])]=value;
+      }else{
+        data[key]=value;
+      }
+    }
+
+    return data;
+  }
+
+  function sameParameters(actual,expected){
+
+    if(!actual)return false;
+
+    return Object.keys(expected).every(key=>{
+      if(Array.isArray(expected[key])){
+        return JSON.stringify(actual[key])===
+          JSON.stringify(expected[key]);
+      }
+
+      return actual[key]===expected[key];
+    });
   }
 
   function mount(){
@@ -34,6 +198,7 @@
 
       <p>Personalice los datos del ejercicio.</p>
 
+      <div id="chemAtomicFields">
       <label>Elemento químico
         <select id="chemParamElement"></select>
       </label>
@@ -45,6 +210,10 @@
       <label>Número de carga (q)
         <select id="chemParamCharge"></select>
       </label>
+
+      </div>
+
+      <div id="chemGenericFields" hidden></div>
 
       <div id="chemParamSummary"
            aria-live="polite"></div>
@@ -150,6 +319,10 @@
 
   function parameters(){
 
+    if(!atomic(current)){
+      return genericParameters();
+    }
+
     return {
       symbol:$('chemParamElement').value,
       A:Number($('chemParamMass').value),
@@ -158,6 +331,12 @@
   }
 
   function summary(){
+
+    if(!atomic(current)){
+      $('chemParamSummary').textContent=
+        'Modifique los datos y recalcule el ejercicio.';
+      return;
+    }
 
     try{
 
@@ -205,6 +384,15 @@
 
     if(!supported(z)) return;
 
+    $('chemAtomicFields').hidden=!atomic(z);
+    $('chemGenericFields').hidden=atomic(z);
+
+    if(!atomic(z)){
+      genericFields(z);
+      summary();
+      return;
+    }
+
     const data=z.chemistryData;
 
     const elements=E.available({
@@ -239,15 +427,13 @@
 
       const data=parameters();
 
-      E.species(data.symbol,data.A,data.q);
+      if(atomic(current)){
+        E.species(data.symbol,data.A,data.q);
+      }
 
       const z=B.generate(current.chemistryModel,data);
 
-      if(
-        z.chemistryData?.symbol!==data.symbol ||
-        z.chemistryData?.A!==data.A ||
-        z.chemistryData?.q!==data.q
-      ){
+      if(!sameParameters(z.chemistryData,data)){
         throw new Error('El modelo no conserva los parámetros.');
       }
 
