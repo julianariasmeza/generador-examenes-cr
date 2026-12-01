@@ -8,6 +8,15 @@
 
   const f=U.fmt;
 
+  function countOptions(n){
+    const candidates=[
+      n-1,n+1,n-2,n+2,n-3,n+3
+    ].filter(x=>x>=0 && x!==n);
+
+    return [...new Set(candidates)]
+      .slice(0,3).map(String);
+  }
+
   function graphic(width,height){
 
     const commands=[];
@@ -76,9 +85,9 @@
 
     return String(value)
       .replace(/[₀-₉]+/g,s=>
-        '\\ensuremath{_{'+
+        '\\textsubscript{'+
         [...s].map(x=>subs.indexOf(x)).join('')+
-        '}}'
+        '}'
       )
       .replace(/↑/g,'\\ensuremath{\\uparrow}')
       .replace(/↓/g,'\\ensuremath{\\downarrow}')
@@ -174,7 +183,7 @@
       const count=o.capacity/2;
       const y=12+i*48;
 
-      g.text(35,y+15,`${o.n}${o.l}`);
+      g.text(35,y+15,`${o.n}${typeof o.l==="number"?"spdf"[o.l]:o.l}`);
 
       for(let j=0;j<count;j++){
 
@@ -238,7 +247,7 @@
           'Determine la cantidad total de electrones desapareados en el diagrama.',
           String(unpaired),
           `Electrones desapareados: ${unpaired}.`,
-          U.numericOptions(unpaired)
+          countOptions(unpaired)
         ),
         orbital(e.Z)
       )
@@ -323,7 +332,7 @@
             `Determine la cantidad de ${label} de la estructura.`,
             String(value),
             `La estructura contiene ${sigma} enlaces sigma y ${pi} enlaces pi.`,
-            U.numericOptions(value)
+            countOptions(value)
           ),
           organic(groups,bonds,branches)
         )

@@ -3,7 +3,49 @@
 /* Exam STEM CR 2.8.1 - Generacion masiva */
 
 
+function chemistryQuestionKey(z){
+
+  if(z.k==='corr')return null;
+
+  const figures=Array.isArray(z.figures)
+    ?z.figures
+    :[];
+
+  const visual=figures
+    .filter(f=>f.chemistryVisual||f.chemistryFigure)
+    .map(f=>f.chemistryVisual||f.chemistryFigure);
+
+  const statement=String(z.q||'')
+    .normalize('NFC')
+    .replace(/\\s+/g,' ')
+    .trim()
+    .replace(
+      /(?:\\s*(?:Justifique su respuesta\\.|Muestre el procedimiento correspondiente\\.))+$/i,
+      ''
+    )
+    .trim()
+    .toLowerCase();
+
+  if(visual.length){
+    return JSON.stringify([statement,visual]);
+  }
+
+  if(z.chemistryModel?.startsWith('periodic-compare-')){
+    return JSON.stringify([
+      statement,
+      [...z.options].sort()
+    ]);
+  }
+
+  return null;
+}
+
 function batchQuestionKey(z) {
+
+  const chemistryKey=chemistryQuestionKey(z);
+
+  if(chemistryKey!==null)return chemistryKey;
+
 
   const topic = String(z.topic || '').trim();
 

@@ -65,14 +65,47 @@
             .slice(0,4)
             .sort((a,b)=>group.indexOf(a)-group.indexOf(b));
 
+          let ordered=[...options];
+
+          if(g===4 && (p===2||p===3)){
+            const rank=['C','Ge','Sn','Si'];
+            ordered.sort(
+              (a,b)=>rank.indexOf(a)-rank.indexOf(b)
+            );
+          }
+
+          // K y Rb tienen igual electronegatividad
+          // en los valores escolares usuales de Pauling.
+
+          if(g===0 && (p===2||p===3)){
+            const values={
+              Li:0.98,Na:0.93,K:0.82,
+              Rb:0.82,Cs:0.79
+            };
+
+            if(p===3 && !options.includes('Cs')){
+              options.splice(
+                options.indexOf('Rb'),1,'Cs'
+              );
+            }
+
+            ordered=[...options].sort(
+              (a,b)=>values[b]-values[a]
+            );
+          }
+
           const r=last
-            ?options[options.length-1]
-            :options[0];
+            ?ordered[ordered.length-1]
+            :ordered[0];
 
           return B.item(
-            `Según la tendencia periódica general, ¿cuál de estos elementos presenta ${property}?`,
+            (p===2||p===3)
+            ?`Según la escala de Pauling, ¿cuál de estos elementos presenta ${property}?`
+            :`Según la tendencia periódica general, ¿cuál de estos elementos presenta ${property}?`,
             r,
-            `Al comparar elementos del mismo grupo, la tendencia general permite seleccionar ${r}.`,
+            (p===2||p===3)
+            ?`Al comparar las electronegatividades en la escala de Pauling, se obtiene ${r}.`
+            :`Al comparar elementos del mismo grupo, la tendencia general permite seleccionar ${r}.`,
             options.filter(x=>x!==r)
           );
         }

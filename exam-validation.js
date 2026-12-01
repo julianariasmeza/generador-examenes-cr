@@ -35,7 +35,18 @@ window.STEMValidation = (() => {
     'V': ['voltage', 1],
     'mV': ['voltage', .001],
     'Ω': ['resistance', 1],
-    'kΩ': ['resistance', 1000]
+    'kΩ': ['resistance', 1000],
+    'mol': ['amount', 1],
+    'mmol': ['amount', .001],
+    'L': ['volume', 1],
+    'mL': ['volume', .001],
+    'mol/L': ['molarity', 1],
+    'mmol/L': ['molarity', .001],
+    'g/mol': ['molar-mass', 1],
+    'kg/mol': ['molar-mass', 1000],
+    'moléculas': ['molecules', 1],
+    'átomos': ['atoms', 1],
+    'partículas': ['particles', 1]
   };
 
   function scalar(value) {
@@ -60,7 +71,7 @@ window.STEMValidation = (() => {
     );
 
     const match = text.match(
-      /^([+-]?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?)(?:\s*\/\s*([+-]?\d+(?:[.,]\d+)?))?(?:\s*([%°a-zA-ZμΩ²³/]+))?$/i
+      /^([+-]?\d+(?:[.,]\d+)?(?:e[+-]?\d+)?)(?:\s*\/\s*([+-]?\d+(?:[.,]\d+)?))?(?:\s*([%°a-zA-ZáéíóúÁÉÍÓÚμΩ²³/]+))?$/i
     );
 
     if (!match) return null;
@@ -181,7 +192,9 @@ window.STEMValidation = (() => {
 
       if (z.k !== 'corr' && question) {
 
-        const key = question.toLowerCase();
+        const key =
+          chemistryQuestionKey(z) ??
+          question.toLowerCase();
 
         if (seen.has(key)) {
           errors.push(prefix + 'Enunciado repetido con la pregunta ' +

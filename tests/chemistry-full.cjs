@@ -10,7 +10,7 @@ for(const name of [
   'configuracion-electronica','numeros-cuanticos',
   'propiedades-periodicas','enlaces',
   'polaridad','nomenclatura-inorganica',
-  'quimica-cuantitativa','organica'
+  'quimica-cuantitativa','organica','recursos-visuales'
 ]){
   require('../banks/chemistry/'+name+'.js');
 }
@@ -63,7 +63,7 @@ console.log('TEMAS:',B.topics().length);
 console.log('MODELOS:',B.modelCount());
 console.log('GENERACIONES:',generated);
 
-assert.ok(B.modelCount()>=1000);
-assert.ok(generated>=100000);
+assert.equal(B.modelCount(),1483);
+assert.equal(generated,148300);
 
 console.log('BANCO GENERAL DE QUIMICA APROBADO.');
