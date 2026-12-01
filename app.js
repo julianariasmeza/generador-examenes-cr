@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const fields = [
   ['school', 'Centro educativo', 'Liceo de Paraíso'],
   ['teacher', 'Docente', ''],
-  ['subject', 'Asignatura', ['Matemática', 'Física', 'Química']],
+  ['subject', 'Asignatura', ['Matemática', 'Física', 'Química', 'Ciencias']],
   ['level', 'Nivel', ['Sétimo', 'Octavo', 'Noveno', 'Décimo', 'Undécimo', 'Duodécimo', 'Décimo y undécimo']],
   ['period', 'Período', ['I período', 'II período', 'Convocatoria']],
   ['date', 'Fecha', ''],
@@ -43,7 +43,11 @@ const topics = {
       )
     )
   ],
-  'Química': window.STEMChemistryBank.topics()
+  'Química': window.STEMChemistryBank.topics(),
+  'Ciencias': [...new Set([
+    ...window.STEMPhysicsBank.topics(),
+    ...window.STEMChemistryBank.topics()
+  ])]
 };
 
 function field(id, label, value) {
@@ -100,7 +104,7 @@ const BALANCE = [
 function question(topic) {
 
   if (
-    config.subject === 'Química' &&
+    ['Química','Ciencias'].includes(config.subject) &&
     window.STEMChemistryBank.has(topic)
   ) {
     return window.STEMChemistryBank.question(topic);
@@ -183,6 +187,8 @@ function make(k, p, topic) {
   }
   if (k === 'corr') {
     if (
+      window.STEMChemistryBank.has(topic) ||
+
       topic === 'Gráficas de movimiento' ||
       window.STEMGravitationRubrics.has(topic) ||
       window.STEMEnergyRubrics.has(topic) ||
@@ -200,6 +206,16 @@ function make(k, p, topic) {
     return window.STEMCorrespondence.create(p, topic, question, shuffle);
   }
   const z = question(topic);
+
+  if (
+    z.chemistryModel &&
+    ['dev','exercise','problem','restricted'].includes(k)
+  ) {
+    z.q += window.STEMChemistryRubrics.conceptual(z)
+      ? ' Justifique su respuesta.'
+      : ' Muestre el procedimiento correspondiente.';
+  }
+
 
   if (
     ['dev','exercise','problem','restricted'].includes(k) &&
@@ -275,7 +291,9 @@ function make(k, p, topic) {
     rubric: ['dev','exercise','problem','restricted'].includes(k) &&
       Number.isInteger(p) && p > 0 && p <= 10
       ? (
-          window.STEMDynamicsRubrics.has(topic)
+          z.chemistryModel
+            ? window.STEMChemistryRubrics.create(topic, p, z)
+            : window.STEMDynamicsRubrics.has(topic)
             ? window.STEMDynamicsRubrics.create(topic, p, z)
             : window.STEMGravitationRubrics.has(topic)
               ? window.STEMGravitationRubrics.create(topic, p, z)
