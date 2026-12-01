@@ -517,6 +517,7 @@ function edit(i) {
   window.STEMEnergyEditor?.prepare(z);
   window.STEMHydrostaticsEditor?.prepare(z);
   window.STEMUndecimoEditor?.prepare(z);
+  window.STEMChemistryParametersEditor?.prepare(z);
   $('dialog').showModal();
 }
 
@@ -574,6 +575,7 @@ $('editForm').onsubmit = async e => {
   window.STEMEnergyEditor?.save(z);
   window.STEMHydrostaticsEditor?.save(z);
   window.STEMUndecimoEditor?.save(z);
+  window.STEMChemistryParametersEditor?.save(z);
   items[i] = z;
   $('dialog').close();
   render();

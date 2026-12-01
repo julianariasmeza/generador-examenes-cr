@@ -560,9 +560,16 @@
       `ion-change-${charge}`,
       'problem',
       'intermediate',
-      ()=>{
+      parameters=>{
 
-        const z=species(null,charge);
+        const z=species(parameters,charge);
+
+        if (
+          (charge==='positive' && z.q<=0) ||
+          (charge==='negative' && z.q>=0)
+        ){
+          throw new Error('Carga incompatible con el modelo.');
+        }
         const amount=Math.abs(z.q);
 
         const action=z.q>0?'pierde':'gana';
