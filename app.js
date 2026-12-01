@@ -770,7 +770,13 @@ function latex() {
 
       const F=window.STEMChemistryFigures;
 
-      if(
+      if(f.chemistryVisual && window.STEMChemistryVisuals){
+
+        out+=window.STEMChemistryVisuals.tikz(
+          f.chemistryVisual
+        )+'\n';
+
+      }else if(
         F &&
         f.chemistryFigure &&
         F.molecules().includes(f.chemistryFigure)
