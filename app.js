@@ -43,7 +43,7 @@ const topics = {
       )
     )
   ],
-  'Química': ['Nomenclatura inorgánica', 'Balanceo de ecuaciones', 'Mol y masa molar']
+  'Química': window.STEMChemistryBank.topics()
 };
 
 function field(id, label, value) {
@@ -98,6 +98,14 @@ const BALANCE = [
 ];
 
 function question(topic) {
+
+  if (
+    config.subject === 'Química' &&
+    window.STEMChemistryBank.has(topic)
+  ) {
+    return window.STEMChemistryBank.question(topic);
+  }
+
 
   if (window.STEMPhysicsBank.has(topic)) {
     return window.STEMPhysicsBank.question(topic);
