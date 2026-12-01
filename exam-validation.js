@@ -308,11 +308,26 @@ window.STEMValidation = (() => {
 
     content.replaceChildren();
 
-    const summary = document.createElement('p');
+    const summary = document.createElement('div');
+    summary.className = 'review-summary';
 
-    summary.textContent =
-      result.errors.length + ' errores críticos · ' +
-      result.warnings.length + ' advertencias';
+    for (const [label, count, type] of [
+      ['Errores críticos', result.errors.length, 'error'],
+      ['Advertencias', result.warnings.length, 'warning']
+    ]) {
+      const card = document.createElement('div');
+      card.className = 'review-stat ' +
+        (count ? type : 'success');
+
+      const number = document.createElement('strong');
+      number.textContent = count;
+
+      const caption = document.createElement('span');
+      caption.textContent = label;
+
+      card.append(number, caption);
+      summary.append(card);
+    }
 
     content.append(summary);
 
@@ -343,7 +358,8 @@ window.STEMValidation = (() => {
 
     if (!result.errors.length && !result.warnings.length) {
       const p = document.createElement('p');
-      p.textContent = 'Examen listo para exportar.';
+      p.className = 'review-success';
+      p.textContent = '✓ Examen listo para exportar.';
       content.append(p);
     }
 
@@ -373,13 +389,27 @@ window.STEMValidation = (() => {
   function init() {
 
     document.body.insertAdjacentHTML('beforeend', `
-      <dialog id="reviewDialog">
-        <h2>Revisión del examen</h2>
+      <dialog id="reviewDialog"
+        aria-labelledby="reviewTitle">
+
+        <header class="review-header">
+          <h2 id="reviewTitle">Revisión del examen</h2>
+          <button type="button" class="review-close"
+            aria-label="Cerrar revisión"
+            onclick="this.closest('dialog').close()">
+            &times;
+          </button>
+        </header>
+
         <div id="reviewContent"></div>
-        <button type="button"
-          onclick="this.closest('dialog').close()">
-          Cerrar
-        </button>
+
+        <footer class="review-footer">
+          <button type="button" class="review-done"
+            onclick="this.closest('dialog').close()">
+            Cerrar
+          </button>
+        </footer>
+
       </dialog>
     `);
 
