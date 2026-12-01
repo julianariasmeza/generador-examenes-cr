@@ -4,6 +4,13 @@ window.STEMChemistryBank = (() => {
 
   const registry = new Map();
 
+  const kinds = [
+    'conceptual',
+    'interpretation',
+    'calculation',
+    'problem'
+  ];
+
   const difficulties = [
     'basic',
     'intermediate',
@@ -51,13 +58,14 @@ window.STEMChemistryBank = (() => {
       !normalize(definition.topic) ||
       !['10','11'].includes(definition.level) ||
       !difficulties.includes(definition.difficulty) ||
+      !kinds.includes(definition.kind || 'calculation') ||
       typeof definition.generate !== 'function'
     ) {
       throw new Error('Modelo inválido: '+id);
     }
 
     registry.set(id,Object.freeze({
-      ...definition,id
+      kind:'calculation',...definition,id
     }));
   }
 
@@ -111,7 +119,8 @@ window.STEMChemistryBank = (() => {
       chemistryModel:id,
       chemistryTopic:model.topic,
       chemistryLevel:model.level,
-      chemistryDifficulty:model.difficulty
+      chemistryDifficulty:model.difficulty,
+      chemistryKind:model.kind
     };
   }
 
@@ -119,6 +128,8 @@ window.STEMChemistryBank = (() => {
 
     return [...registry.values()].filter(m=>
       (!filter.topic || m.topic===filter.topic) &&
+      (!filter.kind || filter.kind==='all' ||
+        m.kind===filter.kind) &&
       (!filter.level || filter.level==='all' ||
         m.level===filter.level) &&
       (!filter.difficulty || filter.difficulty==='all' ||
