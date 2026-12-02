@@ -309,6 +309,19 @@ function make(k, p, topic, filter = {}) {
               }]
         )
       : [],
+    ...(topic === 'Vectores' &&
+        z.vectorParameters
+      ? {
+          vectorParameters: z.vectorParameters,
+          ...(
+            ['dev','exercise','problem','restricted'].includes(k)
+            && Number.isInteger(p)
+            && p >= 1 && p <= 10
+            ? {rubric: window.STEMVectorRubrics.create(p)}
+            : {}
+          )
+        }
+      : {}),
     image: z.image || '',
     figures: Array.isArray(z.figures)
       ? z.figures.map(f => ({...f}))
@@ -514,6 +527,7 @@ function edit(i) {
   openFigureManager(z);
   $('e_remove').checked = false;
   window.STEMGravitationEditor?.prepare(z);
+  window.STEMVectorsEditor?.prepare(z);
   window.STEMEnergyEditor?.prepare(z);
   window.STEMHydrostaticsEditor?.prepare(z);
   window.STEMUndecimoEditor?.prepare(z);
@@ -572,6 +586,7 @@ $('editForm').onsubmit = async e => {
   z.image = z.figures[0]?.src || '';
 
   window.STEMGravitationEditor?.save(z);
+  window.STEMVectorsEditor?.save(z);
   window.STEMEnergyEditor?.save(z);
   window.STEMHydrostaticsEditor?.save(z);
   window.STEMUndecimoEditor?.save(z);
@@ -833,7 +848,9 @@ function latexRaw() {
 
       const F=window.STEMChemistryFigures;
 
-      if(f.chemistryVisual && window.STEMChemistryVisuals){
+      if(f.vectorData && window.STEMVectors){
+        out+=window.STEMVectors.tikz(f.vectorData)+'\n';
+      }else if(f.chemistryVisual && window.STEMChemistryVisuals){
 
         out+=window.STEMChemistryVisuals.tikz(
           f.chemistryVisual
@@ -857,6 +874,8 @@ function latexRaw() {
 
       }
     }
+    out += window.STEMVectorRubrics?.latex(z) || '';
+
     if (z.k === 'corr') {
       out += window.STEMCorrespondence.latex(z, tex, show);
     } else if (z.k === 'sel') {

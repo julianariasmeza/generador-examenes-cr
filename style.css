@@ -714,3 +714,42 @@ body {
     display: none !important;
   }
 }
+
+/* Tabla de componentes vectoriales v2.9.6 */
+
+.vector-components {
+  width: 85%;
+  max-width: 480px;
+  margin: 12px auto;
+  border-collapse: collapse;
+  color: #111827;
+  background: #ffffff;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.vector-components th,
+.vector-components td {
+  width: 33.333%;
+  height: 30px;
+  padding: 5px 10px;
+  border: 1px solid #475569;
+  text-align: center;
+}
+
+.vector-components thead th {
+  background: #f1f5f9;
+  font-weight: 600;
+}
+
+@media print {
+  .vector-components {
+    color: #000;
+    background: #fff;
+  }
+
+  .vector-components th,
+  .vector-components td {
+    border-color: #000;
+  }
+}

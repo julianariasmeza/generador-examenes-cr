@@ -19,6 +19,11 @@ function questionFigures(z) {
 }
 
 function figureHTML(z, n) {
+  return vectorFigureHTML(z,n) +
+    (window.STEMVectorRubrics?.html(z) || '');
+}
+
+function vectorFigureHTML(z, n) {
 
   return questionFigures(z).map((f, i) => {
 
