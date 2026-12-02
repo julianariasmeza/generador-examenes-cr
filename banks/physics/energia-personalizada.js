@@ -295,7 +295,7 @@
     const q = d.question(z)+
 
       (d.gravity
-        ? ' Considere g = 9,8 m/s².'
+        ? ' (g = 9,8 m/s²)'
         : '')+
 
       '';

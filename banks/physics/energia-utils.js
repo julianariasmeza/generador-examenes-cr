@@ -6,7 +6,7 @@
 
   const g = 9.8;
 
-  const gravity = ' Considere g = 9,8 m/s².';
+  const gravity = ' (g = 9,8 m/s²)';
 
   const f = n => B.fmt(
     Math.sign(n)*Math.round((Math.abs(n)+Number.EPSILON)*100)/100

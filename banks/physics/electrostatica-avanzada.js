@@ -180,7 +180,7 @@
       const ratio=F/W;
 
       return num(
-        `Un electrón y un protón están separados ${exact(d.r)} × 10⁻¹² m en el vacío. ¿Cuántas veces representa la magnitud de la fuerza eléctrica respecto del peso del electrón? Considere e = 1,602 × 10⁻¹⁹ C, mₑ = 9,109 × 10⁻³¹ kg y g = 9,8 m/s².`+K,
+        `Un electrón y un protón están separados ${exact(d.r)} × 10⁻¹² m en el vacío. ¿Cuántas veces representa la magnitud de la fuerza eléctrica respecto del peso del electrón? (e = 1,602 × 10⁻¹⁹ C; mₑ = 9,109 × 10⁻³¹ kg; g = 9,8 m/s²)`+K,
         ratio,'',
         `F = ke²/r²\nF ≈ ${f(F)} N\nW = mₑg\nW ≈ ${f(W)} N\nF/W`,
         [1/ratio,ratio*2,ratio/2]

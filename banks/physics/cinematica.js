@@ -11,7 +11,7 @@
   const round = '';
 
   const gravity =
-    ' Considere g = 9,8 m/s² y desprecie la resistencia del aire.';
+    ' Desprecie la resistencia del aire. (g = 9,8 m/s²)';
 
   function item(q, value, unit, solution) {
 

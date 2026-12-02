@@ -106,7 +106,7 @@
     }
 
     return numeric(
-      `Un planeta hipotético tiene ${factor} veces la masa terrestre y el mismo radio de la Tierra. Utilice g terrestre = 9,8 m/s². Determine su gravedad superficial.`,
+      `Un planeta hipotético tiene ${factor} veces la masa terrestre y el mismo radio de la Tierra. (g terrestre = 9,8 m/s²) Determine su gravedad superficial.`,
       factor*9.8,
       'm/s²',
       `g = ${factor} × 9,8`

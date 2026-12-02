@@ -10,7 +10,7 @@
     B.fmt(Math.round(n * 100) / 100);
 
   const gravity =
-    ' Considere g = 9,8 m/s².';
+    ' (g = 9,8 m/s²)';
 
   const rounding =
     '';

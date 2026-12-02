@@ -8,7 +8,7 @@
   const water = 1000;
   const atmosphere = 101325;
 
-  const gravity = ' Considere g = 9,8 m/s².';
+  const gravity = ' (g = 9,8 m/s²)';
 
   const constants = Object.freeze({
     g,
