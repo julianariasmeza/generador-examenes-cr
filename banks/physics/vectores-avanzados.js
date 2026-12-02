@@ -112,7 +112,7 @@
       }
     }
 
-    function text(s,x,y,size=26){
+    function text(s,x,y,size=32){
       ctx.font=`600 ${size}px Arial`;
       ctx.textAlign='center';
       ctx.textBaseline='middle';
@@ -140,13 +140,13 @@
 
       text(
         `F${sub} = ${graphicNumber(v.F)} N`,
-        lx,ly+(axial?0:0.14),25
+        lx,ly+(axial?0:0.20),35
       );
 
       if(!axial){
         text(
           `${graphicNumber(v.a)}°`,
-          lx,ly-0.18,23
+          lx,ly-0.25,32
         );
       }
     });
@@ -156,7 +156,7 @@
     ctx.fill();
 
     text('Ángulos medidos desde +x en sentido antihorario',
-      0,-4.35,23);
+      0,-4.35,28);
 
     return c.toDataURL('image/png');
   }
@@ -190,7 +190,7 @@
 
       out.push(
         `\\draw[->,very thick] (0,0)--(${v.x.toFixed(5)},${v.y.toFixed(5)});`,
-        `\\node[align=center,font=\\small] at (${lx.toFixed(5)},${ly.toFixed(5)}) {${label}};`
+        `\\node[align=center,font=\\large] at (${lx.toFixed(5)},${ly.toFixed(5)}) {${label}};`
       );
     });
 
