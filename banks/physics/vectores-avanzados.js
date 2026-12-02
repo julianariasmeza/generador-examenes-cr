@@ -54,6 +54,12 @@
     return {rows,x,y,R,theta};
   }
 
+  const graphicNumber = n =>
+    String(Number(n.toFixed(6))).replace('.',',');
+
+  const cardinal = a =>
+    Math.abs(norm(a)%90)<1e-9;
+
   function geometry(vectors){
     const max = Math.max(...vectors.map(v=>v.F));
 
@@ -66,8 +72,8 @@
         i,
         x:L*Math.cos(t),
         y:L*Math.sin(t),
-        lx:3.65*Math.cos(t),
-        ly:3.65*Math.sin(t)
+        lx:(L+0.65)*Math.cos(t),
+        ly:(L+0.65)*Math.sin(t)
       };
     });
   }
@@ -123,45 +129,26 @@
     geometry(vectors).forEach(v=>{
       arrow(0,0,v.x,v.y,'#111827',5);
 
-      // Angulo de referencia respecto al eje horizontal.
-      const a=v.a;
-      const reference=a<=90?a:
-        a<=180?180-a:
-        a<=270?a-180:360-a;
+      const sub='₁₂₃₄₅'[v.i];
+      const axial=cardinal(v.a);
 
-      if(reference>0 && reference<90){
-        const base=a<90||a>270?0:180;
-        const radius=0.48+v.i*0.17;
+      const lx=v.lx+
+        (Math.abs(v.x)<1e-9?0.85:0);
 
-        ctx.beginPath();
-        ctx.strokeStyle='#475569';
-        ctx.lineWidth=2;
+      const ly=v.ly+
+        (Math.abs(v.y)<1e-9?0.28:0);
 
-        ctx.arc(
-          X(0),Y(0),110*radius,
-          -rad(Math.max(base,a>270?a-360:a)),
-          -rad(Math.min(base,a>270?a-360:a))
-        );
+      text(
+        `F${sub} = ${graphicNumber(v.F)} N`,
+        lx,ly+(axial?0:0.14),25
+      );
 
-        ctx.stroke();
-
-        const mid=rad(
-          (base+(a>270?a-360:a))/2
-        );
-
+      if(!axial){
         text(
-          fmt(reference)+'°',
-          (radius+0.19)*Math.cos(mid),
-          (radius+0.19)*Math.sin(mid),
-          19
+          `${graphicNumber(v.a)}°`,
+          lx,ly-0.18,23
         );
       }
-
-      text(`F${v.i+1} = ${fmt(v.F)} N`,
-        v.lx,v.ly+0.14,25);
-
-      text(`${fmt(v.a)}°`,
-        v.lx,v.ly-0.18,23);
     });
 
     ctx.beginPath();
@@ -183,32 +170,34 @@
     ];
 
     geometry(vectors).forEach(v=>{
-      const a=v.a;
-      const reference=a<=90?a:
-        a<=180?180-a:
-        a<=270?a-180:360-a;
+      const axial=cardinal(v.a);
 
-      if(reference>0 && reference<90){
-        const base=a<90||a>270?0:180;
-        const end=a>270?a-360:a;
-        const radius=0.48+v.i*0.17;
-        const mid=rad((base+end)/2);
+      const lx=v.lx+
+        (Math.abs(v.x)<1e-9?0.85:0);
 
-        out.push(
-          `\\draw[gray] (${base}:${radius}) arc[start angle=${base},end angle=${end},radius=${radius}];`,
-          `\\node[font=\\scriptsize] at (${((radius+0.19)*Math.cos(mid)).toFixed(4)},${((radius+0.19)*Math.sin(mid)).toFixed(4)}) {$${fmt(reference).replace(',','{,}')}^\\circ$};`
-        );
-      }
+      const ly=v.ly+
+        (Math.abs(v.y)<1e-9?0.28:0);
+
+      const magnitude=graphicNumber(v.F)
+        .replace(',','{,}');
+
+      const angle=graphicNumber(v.a)
+        .replace(',','{,}');
+
+      const label=
+        `$F_{${v.i+1}}=${magnitude}\\,\\mathrm{N}$`+
+        (axial?'':`\\\\$${angle}^\\circ$`);
 
       out.push(
         `\\draw[->,very thick] (0,0)--(${v.x.toFixed(5)},${v.y.toFixed(5)});`,
-        `\\node[align=center,font=\\small] at (${v.lx.toFixed(5)},${v.ly.toFixed(5)}) {$F_{${v.i+1}}=${fmt(v.F).replace(',','{,}')}\\,\\mathrm{N}$\\\\$${fmt(v.a).replace(',','{,}')}^\\circ$};`
+        `\\node[align=center,font=\\small] at (${lx.toFixed(5)},${ly.toFixed(5)}) {${label}};`
       );
     });
 
     out.push(
       '\\fill (0,0) circle (1.5pt);',
       '\\end{tikzpicture}',
+      '\\par\\small Ángulos medidos desde $+x$ en sentido antihorario.',
       '\\end{center}'
     );
 
